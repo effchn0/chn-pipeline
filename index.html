@@ -23,12 +23,20 @@ for(const op of data.filter(d=>d.status==='operation')){
 const actual=data.filter(d=>d.status==='actual'),forecast=data.filter(d=>d.status==='forecast'&&d.p!==null),last=actual.at(-1);const measured=data.filter(d=>['estimate','actual'].includes(d.status));
 const yellow=[];
 for(const d of measured){const prev=yellow.at(-1);if(prev&&d.p!==prev.p){const rampStart=d.t-Math.abs(d.p-prev.p)/1.3*3600000;if(rampStart-prev.t>60000)yellow.push({...prev,t:rampStart})}yellow.push(d)}
-function rateTag(a,b,color,offset){const slope=(b.p-a.p)*3600000/(b.t-a.t);if(!Number.isFinite(slope))return;const xx=(x(a.t)+x(b.t))/2,yy=(y(a.p)+y(b.p))/2+offset;const tag=slope===0?'0.0':slope.toFixed(1);node('rect',{x:xx-36,y:yy-12,width:72,height:18,rx:5,fill:'white',stroke:color,'stroke-width':0.8});label(xx,yy+1,tag+' bar/hr',11).setAttribute('fill',color)}
+function rateTag(a,b,color,offset){const slope=(b.p-a.p)*3600000/(b.t-a.t);if(!Number.isFinite(slope))return;const xx=(x(a.t)+x(b.t))/2,yy=(y(a.p)+y(b.p))/2+offset;if(slope===0){
+ const stamp=new Date(a.t+7*3600000).toISOString();
+ const text=stamp.slice(8,10)+'/'+stamp.slice(5,7)+'/'+stamp.slice(0,4)+' '+stamp.slice(11,16);
+ const cy=offset<0?yy-8:yy+8;
+ node('rect',{x:xx-55,y:cy-17,width:110,height:34,rx:5,fill:'white',stroke:color,'stroke-width':0.8});
+ label(xx,cy-3,a.p+' barG',12).setAttribute('fill',color);
+ label(xx,cy+11,text,11).setAttribute('fill',color);
+ return;
+}const tag=slope.toFixed(1);node('rect',{x:xx-36,y:yy-12,width:72,height:18,rx:5,fill:'white',stroke:color,'stroke-width':0.8});label(xx,yy+1,tag+' bar/hr',11).setAttribute('fill',color)}
 for(const [points,color,ink] of [[yellow,'#efb800','#856200'],[[last,...forecast],'#2679be','#225e93']]){node('polyline',{points:points.map(d=>x(d.t)+','+y(d.p)).join(' '),fill:'none',stroke:color,'stroke-width':4});for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i];if(b.t<=a.t)continue;if(b.p===a.p&&i>1&&points[i-2].p===a.p)continue;rateTag(a,b,ink,i%2?-18:23)}}
 if(forecast.length){let d=forecast.at(-1);node('line',{x1:x(d.t),x2:1396,y1:y(d.p),y2:y(d.p),stroke:'#2679be','stroke-width':4})}
 const pack=data.filter(d=>d.status.startsWith('linepack')&&d.p!==null);
 if(pack.length){const end=pack.at(-1);node('polyline',{points:pack.map(d=>x(d.t)+','+y(d.p)).join(' ')+' 1396,'+y(end.p),fill:'none',stroke:'#903eaa','stroke-width':4,'stroke-linejoin':'round'});for(const d of pack.filter(v=>v.status==='linepack')){node('circle',{cx:x(d.t),cy:y(d.p),r:5,fill:'white',stroke:'#903eaa','stroke-width':3})}
-const ready=pack.find(d=>d.status==='linepack');if(ready){const i=pack.indexOf(ready);if(i>0)rateTag(pack[i-1],ready,'#903eaa',-14);label(x(ready.t)+55,y(ready.p)+24,ready.date.slice(11,16)+' · '+ready.p+' barG',14).setAttribute('fill','#903eaa')}}
+const ready=pack.find(d=>d.status==='linepack');if(ready){const i=pack.indexOf(ready);if(i>0)rateTag(pack[i-1],ready,'#903eaa',-14);label(x(ready.t)+55,y(ready.p)+24,ready.date.slice(8,10)+'/'+ready.date.slice(5,7)+' '+ready.date.slice(11,16)+' · '+ready.p+' barG',14).setAttribute('fill','#903eaa')}}
 for(const d of data){if(d.status.startsWith('linepack')||d.p===null)continue;const c=node('circle',{cx:x(d.t),cy:y(d.p),r:d.ref?10:5,fill:d.ref?'#193e59':d.status==='forecast'?'#2679be':'#efb800'});const tip=document.createElementNS(svg.namespaceURI,'title');tip.textContent=d.date+' ICT · '+d.p+' barG · '+d.label;c.append(tip);if(d.ref)label(x(d.t),y(d.p)+4,d.ref).setAttribute('fill','white')}
 summary.textContent='Latest actual · '+last.date.replace('T',' ')+' ICT · '+last.p+' barG'}
 draw(snapshot.concat([["2026-12-03T15:00",0,"linepack_point","","Purge profile (illustrative cycle)"],["2026-12-03T16:00",6.9,"linepack_point","","Purge profile (illustrative cycle)"],["2026-12-03T17:00",0,"linepack_point","","Purge profile (illustrative cycle)"],["2026-12-03T18:00",6.9,"linepack_point","","Purge profile (illustrative cycle)"],["2026-12-03T19:00",0,"linepack_point","","Purge profile (illustrative cycle)"],["2026-12-03T21:00",0,"linepack_point","","Purge profile (illustrative cycle)"],["2026-12-03T22:15",6.9,"linepack_point","","Purge profile (illustrative cycle)"],["2026-12-03T23:30",0,"linepack_point","","Purge profile (illustrative cycle)"],["2026-12-04T00:45",6.9,"linepack_point","","Purge profile (illustrative cycle)"],["2026-12-04T02:00",0,"linepack_point","","Purge profile (illustrative cycle)"],["2026-12-04T20:45",75,"linepack","","FG Ready for CHN"],["2026-12-04T21:45",75,"linepack","","CHN S/U with FG"]]));
