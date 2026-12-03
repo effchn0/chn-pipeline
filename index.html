@@ -13,4 +13,11 @@ if(forecast.length){let d=forecast.at(-1);node('line',{x1:x(d.t),x2:1396,y1:y(d.
 for(const d of data){if(d.status==='purge'){let xx=x(d.t);node('path',{d:'M '+(xx-5)+' 430 l 5 -13 l 5 13',fill:'none',stroke:'#9749af','stroke-width':3});continue}if(d.p===null)continue;const c=node('circle',{cx:x(d.t),cy:y(d.p),r:d.ref?10:5,fill:d.ref?'#193e59':d.status==='forecast'?'#2679be':'#efb800'});const tip=document.createElementNS(svg.namespaceURI,'title');tip.textContent=d.date+' ICT · '+d.p+' barG · '+d.label;c.append(tip);if(d.ref)label(x(d.t),y(d.p)+4,d.ref).setAttribute('fill','white')}
 summary.textContent='Latest actual · '+last.date.replace('T',' ')+' ICT · '+last.p+' barG'}
 draw(snapshot);
-fetch('https://docs.google.com/spreadsheets/d/1IW4YfZRmr3A4j5PkN7OVOZxQOENCvmCRoVqYVvY58JE/gviz/tq?tqx=out:json&headers=1').then(r=>r.text()).then(s=>{const tab=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1)).table;draw(tab.rows.map(row=>Array.from({length:5},(_,i)=>String(row.c[i]?.v??''))));source.textContent='ข้อมูลจาก Google Sheets · เวลาไทย (ICT)'}).catch(()=>{source.textContent='แสดงข้อมูลตามภาพ ณ 3 ธ.ค. 2569 · ยังไม่ได้ซิงก์กับชีต'});</script></html>
+function sheetLoaded(response){
+ try {
+ const rows=response.table.rows.map(row=>Array.from({length:5},(_,i)=>String(row.c[i]?.v??'')));
+ for(const row of rows){const m=row[0].match(/^Date\((.+)\)$/);if(m){const [y,mo,d,h=0,min=0]=m[1].split(',').map(Number);const pad=v=>String(v).padStart(2,'0');row[0]=y+'-'+pad(mo+1)+'-'+pad(d)+'T'+pad(h)+':'+pad(min)}}
+ draw(rows);source.textContent='ข้อมูลจาก Google Sheets · เวลาไทย (ICT)'
+ }catch{source.textContent='แสดงข้อมูลตามภาพ · ยังไม่ได้ซิงก์กับชีต'}
+}
+</script><script src="https://docs.google.com/spreadsheets/d/1IW4YfZRmr3A4j5PkN7OVOZxQOENCvmCRoVqYVvY58JE/gviz/tq?gid=958083188&amp;headers=1&amp;tqx=responseHandler%3AsheetLoaded" onerror="source.textContent='แสดงข้อมูลตามภาพ · ยังไม่ได้ซิงก์กับชีต'"></script></html>
