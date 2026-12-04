@@ -10,7 +10,7 @@ for(let i=0;i<days;i++){const t=start+i*day,w=1330/days;node('rect',{x:x(t),y:55
 let cy=510;const left=x(t)+5;
 function cardText(y,text,size,bold){return node('text',{x:left+10,y,'font-size':size,'font-weight':bold?700:400,fill:'#23445a'},text)}
 label(x(t)+w/2,491,title,16);
-for(const d of items){const purple=['purge','linepack'].includes(d.status),blue=d.status==='forecast';const lines=[''];for(const word of d.label.split(' ')){if((lines.at(-1)+' '+word).trim().length>Math.floor((w-34)/7.3))lines.push(word);else lines[lines.length-1]=(lines.at(-1)+' '+word).trim()}
+for(const d of items){const purple=(d.status==='purge'||d.status.startsWith('linepack')),blue=d.status==='forecast';const lines=[''];for(const word of d.label.split(' ')){if((lines.at(-1)+' '+word).trim().length>Math.floor((w-34)/7.3))lines.push(word);else lines[lines.length-1]=(lines.at(-1)+' '+word).trim()}
 const ht=38+18*lines.length;node('rect',{x:left,y:cy,width:w-10,height:ht,rx:7,fill:d.status==='operation'?'#d6f2e5':purple?'#f5eef9':blue?'#eff6fc':'#fff6d8',stroke:d.status==='operation'?'#318767':purple?'#d9bde5':blue?'#bed6ec':'#e9d593'});cardText(cy+21,d.date.slice(11,16)+(d.ref?'  |  Ref '+d.ref:'')+(d.p===null?'':'  ·  '+d.p+' barG'),15,true);lines.forEach((l,j)=>cardText(cy+42+18*j,l,14,false));cy+=ht+6}
 svg.dataset.bottom=Math.max(Number(svg.dataset.bottom||0),cy+12);node('line',{x1:x(t),x2:x(t),y1:465,y2:cy,stroke:'#d7e2e9'})}
 svg.setAttribute('viewBox','0 0 1440 '+svg.dataset.bottom);
@@ -39,7 +39,7 @@ function rateTag(a,b,color,offset){const slope=(b.p-a.p)*3600000/(b.t-a.t);if(!N
  label(xx,cy-3,a.p+' barG',12).setAttribute('fill',color);
  label(xx,cy+11,text,11).setAttribute('fill',color);
  return;
-}const tag=slope.toFixed(checkpointSpan(a,b)?2:1);node('rect',{x:xx-36,y:yy-12,width:72,height:18,rx:5,fill:'white',stroke:color,'stroke-width':0.8});label(xx,yy+1,tag+' bar/hr',11).setAttribute('fill',color)}
+}const tag=slope.toFixed(checkpointSpan(a,b)||color==='#903eaa'?2:1);node('rect',{x:xx-36,y:yy-12,width:72,height:18,rx:5,fill:'white',stroke:color,'stroke-width':0.8});label(xx,yy+1,tag+' bar/hr',11).setAttribute('fill',color)}
 for(const [points,color,ink] of [[yellow,'#efb800','#856200'],[[last,...forecast],'#2679be','#225e93']]){node('polyline',{points:points.map(d=>x(d.t)+','+y(d.p)).join(' '),fill:'none',stroke:color,'stroke-width':4});for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i];if(b.t<=a.t)continue;if(b.status==='calculated'&&String(b.ref)==='3'&&checkpointSpan(a,b))continue;if(b.p===a.p&&i>1&&points[i-2].p===a.p)continue;rateTag(a,b,ink,i%2?-18:23)}}
 if(forecast.length){let d=forecast.at(-1);node('line',{x1:x(d.t),x2:1396,y1:y(d.p),y2:y(d.p),stroke:'#2679be','stroke-width':4})}
 const pack=data.filter(d=>d.status.startsWith('linepack')&&d.p!==null);
@@ -50,8 +50,10 @@ if(pack.length){
  const drawPack=(pts,dashed=false)=>node('polyline',{points:pts.map(d=>x(d.t)+','+y(d.p)).join(' '),fill:'none',stroke:'#903eaa','stroke-width':3,'stroke-dasharray':dashed?'7 4':'none','stroke-linejoin':'round'});
  drawPack(purge);
  if(origin&&ready){
- const target=ready.p,free=t=>origin.p+4*(t-origin.t)/hour,stop=start+days*day;
- const knots=[...new Set([origin.t,...feed.map(d=>d.t).filter(t=>t>origin.t&&t<stop),origin.t+(target-origin.p)*hour/4,stop])].sort((a,b)=>a-b);
+ const reading=pack.find(d=>d.status==='linepack_actual'&&d.t>origin.t);
+ const rate=reading?(reading.p-origin.p)*hour/(reading.t-origin.t):4;
+ const target=ready.p,free=t=>origin.p+rate*(t-origin.t)/hour,stop=start+days*day;
+ const knots=[...new Set([origin.t,...feed.map(d=>d.t).filter(t=>t>origin.t&&t<stop),origin.t+(target-origin.p)*hour/rate,stop])].sort((a,b)=>a-b);
  const times=new Set(knots);
  for(let j=1;j<knots.length;j++){const a=knots[j-1],b=knots[j];for(const diff of [t=>free(t)-upstream(t),t=>upstream(t)-target]){const u=diff(a),v=diff(b);if(u*v<0)times.add(a+(b-a)*u/(u-v))}}
  const pts=[...times].sort((a,b)=>a-b).map(t=>({t,p:Math.min(free(t),upstream(t),target)}));
@@ -64,7 +66,7 @@ if(pack.length){
  }}
 for(const d of data){if(d.status.startsWith('linepack')||d.p===null)continue;const c=node('circle',{cx:x(d.t),cy:y(d.p),r:d.ref?10:5,fill:d.ref?'#193e59':d.status==='forecast'?'#2679be':'#efb800'});const tip=document.createElementNS(svg.namespaceURI,'title');tip.textContent=d.date+' ICT · '+d.p+' barG · '+d.label;c.append(tip);if(d.ref)label(x(d.t),y(d.p)+4,d.ref).setAttribute('fill','white')}
 summary.textContent='Latest actual · '+last.date.replace('T',' ')+' ICT · '+last.p+' barG'}
-draw(snapshot.concat([["2026-12-03T15:00",0,"linepack_point","","Purge profile (illustrative cycle)"],["2026-12-03T16:00",6.9,"linepack_point","","Purge profile (illustrative cycle)"],["2026-12-03T17:00",0,"linepack_point","","Purge profile (illustrative cycle)"],["2026-12-03T18:00",6.9,"linepack_point","","Purge profile (illustrative cycle)"],["2026-12-03T19:00",0,"linepack_point","","Purge profile (illustrative cycle)"],["2026-12-03T21:00",0,"linepack_point","","Purge profile (illustrative cycle)"],["2026-12-03T22:15",6.9,"linepack_point","","Purge profile (illustrative cycle)"],["2026-12-03T23:30",0,"linepack_point","","Purge profile (illustrative cycle)"],["2026-12-04T00:45",6.9,"linepack_point","","Purge profile (illustrative cycle)"],["2026-12-04T02:00",0,"linepack_point","","Purge profile (illustrative cycle)"],["2026-12-05T07:05",75,"linepack","","FG Ready for CHN"],["2026-12-05T08:05",75,"linepack","","CHN S/U with FG"]]));
+draw(snapshot.concat([["2026-12-04T07:00",50.2,"linepack_actual","","PTT actual · equal to JDA"],["2026-12-03T15:00",0,"linepack_point","","Purge profile (illustrative cycle)"],["2026-12-03T16:00",6.9,"linepack_point","","Purge profile (illustrative cycle)"],["2026-12-03T17:00",0,"linepack_point","","Purge profile (illustrative cycle)"],["2026-12-03T18:00",6.9,"linepack_point","","Purge profile (illustrative cycle)"],["2026-12-03T19:00",0,"linepack_point","","Purge profile (illustrative cycle)"],["2026-12-03T21:00",0,"linepack_point","","Purge profile (illustrative cycle)"],["2026-12-03T22:15",6.9,"linepack_point","","Purge profile (illustrative cycle)"],["2026-12-03T23:30",0,"linepack_point","","Purge profile (illustrative cycle)"],["2026-12-04T00:45",6.9,"linepack_point","","Purge profile (illustrative cycle)"],["2026-12-04T02:00",0,"linepack_point","","Purge profile (illustrative cycle)"],["2026-12-05T07:05",75,"linepack","","FG Ready for CHN"],["2026-12-05T08:05",75,"linepack","","CHN S/U with FG"]]));
 exportPng.onclick=async function(){const btn=this;btn.disabled=true;try{
 const clone=chart.cloneNode(true),height=Number(clone.dataset.bottom),ns='http://www.w3.org/2000/svg';clone.setAttribute('xmlns',ns);clone.setAttribute('font-family','Arial, sans-serif');clone.setAttribute('viewBox','0 -100 1440 '+(height+100));clone.setAttribute('width','1440');clone.setAttribute('height',height+100);
 for(const [y,text,size] of [[-65,'PRESSURE PROFILE & KEY ACTIVITIES',27],[-38,summary.textContent,17],[-12,'Yellow: actual checkpoints and estimated ramps   ·   Actual (yellow)   ·   Forecast (blue)   ·   Gas pressure line pack (purple)   |   Pressure in barG',15]]){const el=document.createElementNS(ns,'text');Object.entries({x:66,y,fill:'#193d58','font-size':size}).forEach(([k,v])=>el.setAttribute(k,v));el.textContent=text;clone.append(el)}
