@@ -1,20 +1,67 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CHN Pipeline | Pressure Profile</title><style>*{box-sizing:border-box}body{margin:0;font:16px system-ui;color:#193d58}header,footer{padding:24px 4%;background:#f1f6fa}h1{margin:0;font-size:clamp(24px,3vw,40px)}main{padding:22px 3%}a{color:#246797}section{display:flex;gap:14px;overflow:auto}article{flex:1;min-width:185px}article p{padding:10px;margin:5px 0;background:#fff4bb;border-left:3px solid #e3b800;font-size:14px}article .forecast{background:#eff6fc;border-color:#307cc0}article .purge{background:#f6eef9;border-color:#994ab1}.plot{overflow:auto}svg{width:100%;min-width:900px}small{display:block;margin-top:5px}b{font-weight:650}body{background:#edf2f6}header{background:#123149;color:white;border-bottom:4px solid #e9b533;padding:25px 4%}header p{color:#d3e2ec}header a,button{display:inline-block;padding:9px 15px;border-radius:7px;font:600 14px system-ui;text-decoration:none}header a{color:white;background:#284b63}button{border:0;background:#ffd263;color:#213245;cursor:pointer;margin-left:8px}main{margin:20px 2%;border:1px solid #d5e1e9;border-radius:14px;background:white;padding:22px 1%}svg{min-width:1180px;font-family:Arial,sans-serif;display:block}footer{font-size:14px} .plot{margin-top:10px}</style><header><h1>PRESSURE PROFILE &amp; KEY ACTIVITIES</h1><p id="summary"></p><a href="https://docs.google.com/spreadsheets/d/1IW4YfZRmr3A4j5PkN7OVOZxQOENCvmCRoVqYVvY58JE/edit">Google Sheets ↗</a><button id="exportPng">Export PNG ↓</button></header><main><b>Pressure profile · barG</b>　<span style="color:#957100">● JDA Actual</span>　<span style="color:#ab6325">┄ JDA Plan</span>　<span style="color:#2777bd">● JDA Forecast</span>　<span style="color:#8d42a1">● PTT Pipeline</span>　<span style="color:#318767">● EGAT Pipeline</span><small>JDA Pipeline · DP1 measurement · 4 Dec 07:54 ICT · Actual 731.3 / Plan 1,178.7 psig (−447.4) · Flow 0 MMscfd. Forecast assumes restart on 4 Dec at 18:00 ICT. Historical JDA pressure approximated from the source chart.</small><div class="plot"><svg id="chart" viewBox="0 0 1440 495" aria-label="Gas pipeline pressure versus Thailand time"></svg></div><section id="cards"></section></main><footer id="source">ข้อมูล ณ 4 ธ.ค. 2569</footer><script>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CHN Pipeline | Pressure Profile</title><style>*{box-sizing:border-box}body{margin:0;font:16px system-ui;color:#193d58}header,footer{padding:24px 4%;background:#f1f6fa}h1{margin:0;font-size:clamp(24px,3vw,40px)}main{padding:22px 3%}a{color:#246797}section{display:flex;gap:14px;overflow:auto}article{flex:1;min-width:185px}article p{padding:10px;margin:5px 0;background:#fff4bb;border-left:3px solid #e3b800;font-size:14px}article .forecast{background:#eff6fc;border-color:#307cc0}article .purge{background:#f6eef9;border-color:#994ab1}.plot{overflow:auto}svg{width:100%;min-width:900px}small{display:block;margin-top:5px}b{font-weight:650}body{background:#edf2f6}header{background:#123149;color:white;border-bottom:4px solid #e9b533;padding:25px 4%}header p{color:#d3e2ec}header a,button{display:inline-block;padding:9px 15px;border-radius:7px;font:600 14px system-ui;text-decoration:none}header a{color:white;background:#284b63}button{border:0;background:#ffd263;color:#213245;cursor:pointer;margin-left:8px}main{margin:20px 2%;border:1px solid #d5e1e9;border-radius:14px;background:white;padding:22px 1%}svg{min-width:1180px;font-family:Arial,sans-serif;display:block}footer{font-size:14px} .plot{margin-top:10px}</style><header><h1>PRESSURE PROFILE &amp; KEY ACTIVITIES</h1><p id="summary"></p><a href="https://docs.google.com/spreadsheets/d/1IW4YfZRmr3A4j5PkN7OVOZxQOENCvmCRoVqYVvY58JE/edit">Google Sheets ↗</a><button id="exportPng">Export PNG ↓</button></header><main><b>Pressure profile · barG</b>　<span style="color:#957100">● JDA Actual</span>　<span style="color:#ab6325">┄ JDA Plan</span>　<span style="color:#2777bd">● JDA Forecast</span>　<span style="color:#8d42a1">● PTT Pipeline</span>　<span style="color:#318767">EGAT / FG readiness: pending</span><small>JDA Pipeline · DP1 measurement · 4 Dec 07:54 ICT · Actual 731.3 / Plan 1,178.7 psig (−447.4) · Flow 0 MMscfd. 50 barG pressure test failed (reported). Revised forecast: 7 days depressurization, 3 days repair, 5 days retest. Start assumed 4 Dec 18:00 ICT; planning estimate only. PTT/EGAT future milestones pending confirmation. Historical JDA pressure approximated from the source chart.</small><div class="plot"><svg id="chart" viewBox="0 0 1440 495" aria-label="Gas pipeline pressure versus Thailand time"></svg></div><section id="cards"></section></main><footer id="source">ข้อมูล ณ 4 ธ.ค. 2569 · Revised forecast: 7 + 3 + 5 days (estimate)</footer><script>
 const snapshot=[["2026-12-03T15:00","","purge","","MR Flush Purge 15:00-19:00 - 2 cycles 100 psi to 0 psi"],["2026-12-03T21:00","","purge","","PTT Flush Purge starts - 2 cycles"],["2026-12-04T18:00","50.421","forecast","","JDA forecast · expected supply restart at 18:00 ICT"],["2026-12-04T02:00","","purge","","PTT purge complete (estimated)"],["2026-12-06T05:50","95","forecast","","JDA forecast complete · +33.8 h vs original plan"],["2026-12-06T09:50","95","forecast","","Local model · begin reduction after 4 h hold"],["2026-12-06T17:31","85","forecast","","Local model · reach 85 barG"],["2026-12-06T21:31","85","forecast","","Local model · 4 h hold complete"],["2026-12-05T14:45","","operation","","Forecast1 · CHN-C21 FG Operation"],["2026-12-07T04:31","","forecast","","Local model · CHN start-up with fuel gas"],["2026-12-03T15:00","0","linepack_point","","Purge profile (illustrative cycle)"],["2026-12-03T16:00","6.9","linepack_point","","Purge profile (illustrative cycle)"],["2026-12-03T17:00","0","linepack_point","","Purge profile (illustrative cycle)"],["2026-12-03T18:00","6.9","linepack_point","","Purge profile (illustrative cycle)"],["2026-12-03T19:00","0","linepack_point","","Purge profile (illustrative cycle)"],["2026-12-03T21:00","0","linepack_point","","Purge profile (illustrative cycle)"],["2026-12-03T22:15","6.9","linepack_point","","Purge profile (illustrative cycle)"],["2026-12-03T23:30","0","linepack_point","","Purge profile (illustrative cycle)"],["2026-12-04T00:45","6.9","linepack_point","","Purge profile (illustrative cycle)"],["2026-12-04T02:00","0","linepack_point","","Purge profile (illustrative cycle)"],["2026-12-05T13:45","75","linepack","","FG Ready for CHN"],["2026-12-05T14:45","75","linepack","","CHN S/U with FG"],["2026-12-04T07:00","50.2","linepack_actual","","PTT actual · equal to JDA"],["2026-12-04T10:30","0","egat_start","","EGAT forecast · assumed 0 barG · 6 bar/hr"],["2026-12-05T05:43","65","egat_complete","","EGAT Pipeline Completed"],["2026-12-01T17:47","5.6","dp1_trace","","Fill Gas starts · flow into DP1 · pressure ≈ from chart"],["2026-12-01T22:00","15.6","dp1_trace","","Bubble #1 · DP1 flow 186 → 0 MMscfd · pressure ≈ from chart"],["2026-12-02T00:00","12.3","dp1_trace","","Pressure plateau · pressure ≈ from chart"],["2026-12-02T05:25","12.3","dp1_trace","","Bubble #1 repaired · DP1 supply resumes · pressure ≈ from chart"],["2026-12-02T18:00","31.7","dp1_trace","","Bubble #2 · DP1 flow 193 → 31 MMscfd · pressure ≈ from chart"],["2026-12-02T20:20","31.1","dp1_trace","","Bubble #2 repaired · DP1 supply resumes · pressure ≈ from chart"],["2026-12-03T11:00","50","dp1_trace","","Bubble #3 · DP1 flow 200 → 55 MMscfd · pressure ≈ from chart"],["2026-12-03T15:00","51","dp1_trace","","Fill stopped · DP1 flow 55 → 0 MMscfd · pressure ≈ from chart"],["2026-12-04T03:00","50.5","dp1_trace","","Pressure plateau · pressure ≈ from chart"],["2026-12-04T07:54","50.421","actual","","JDA actual at DP1 731.3 psig · flow 0 MMscfd · fill stopped"],["2026-12-01T17:47","5.6","dp1_plan","1","Original JDA plan · approximate chart reading"],["2026-12-02T05:00","20.3","dp1_plan","2","Original JDA plan · approximate chart reading"],["2026-12-02T07:00","20.3","plan_trace","","Original JDA plan · approximate chart reading"],["2026-12-03T06:00","50.2","dp1_plan","3","Original JDA plan · approximate chart reading"],["2026-12-03T08:00","50.2","plan_trace","","Original JDA plan · approximate chart reading"],["2026-12-04T07:54","81.269","dp1_plan","","Original JDA plan 1,178.7 psig · actual shortfall 447.4 psig"],["2026-12-04T18:00","95","dp1_plan","4","Original plan · approximate start of plateau"],["2026-12-04T20:00","95","dp1_plan","5","Original JDA plan complete · chart target ≈95 barG"],["2026-12-01T16:53","5.6","jda_trace_sample","","JDA actual · approximate from source pressure curve"],["2026-12-01T18:12","6.3","jda_trace_sample","","JDA actual · approximate from source pressure curve"],["2026-12-01T18:51","10.8","jda_trace_sample","","JDA actual · approximate from source pressure curve"],["2026-12-01T19:42","12.6","jda_trace_sample","","JDA actual · approximate from source pressure curve"],["2026-12-01T21:00","14.5","jda_trace_sample","","JDA actual · approximate from source pressure curve"],["2026-12-01T22:30","14","jda_trace_sample","","JDA actual · approximate from source pressure curve"],["2026-12-01T23:17","12.6","jda_trace_sample","","JDA actual · approximate from source pressure curve"],["2026-12-02T00:08","12.3","jda_trace_sample","","JDA actual · approximate from source pressure curve"],["2026-12-02T06:27","15.9","jda_trace_sample","","JDA actual · approximate from source pressure curve"],["2026-12-02T07:46","17.9","jda_trace_sample","","JDA actual · approximate from source pressure curve"],["2026-12-02T09:04","20.4","jda_trace_sample","","JDA actual · approximate from source pressure curve"],["2026-12-02T09:55","20.1","jda_trace_sample","","JDA actual · approximate from source pressure curve"],["2026-12-02T10:53","22.8","jda_trace_sample","","JDA actual · approximate from source pressure curve"],["2026-12-02T12:16","24.9","jda_trace_sample","","JDA actual · approximate from source pressure curve"],["2026-12-02T16:18","29.9","jda_trace_sample","","JDA actual · approximate from source pressure curve"],["2026-12-02T18:55","30.7","jda_trace_sample","","JDA actual · approximate from source pressure curve"],["2026-12-02T19:38","30.7","jda_trace_sample","","JDA actual · approximate from source pressure curve"],["2026-12-02T21:00","33.4","jda_trace_sample","","JDA actual · approximate from source pressure curve"],["2026-12-02T23:44","37","jda_trace_sample","","JDA actual · approximate from source pressure curve"],["2026-12-03T05:17","43.4","jda_trace_sample","","JDA actual · approximate from source pressure curve"],["2026-12-03T11:48","50.3","jda_trace_sample","","JDA actual · approximate from source pressure curve"],["2026-12-03T13:30","50.7","jda_trace_sample","","JDA actual · approximate from source pressure curve"],["2026-12-03T15:39","50.8","jda_trace_sample","","JDA actual · approximate from source pressure curve"],["2026-12-04T02:40","50.8","jda_trace_sample","","JDA actual · approximate from source pressure curve"],["2026-12-04T02:56","50.5","jda_trace_sample","","JDA actual · approximate from source pressure curve"],["2026-12-04T06:04","50.5","jda_trace_sample","","JDA actual · approximate from source pressure curve"],["2026-12-06T09:50","","operation2","","Forecast2 · CHN-C21 FG Operation"]];
 let lastExportTime='';
 const exportClock=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',dateStyle:'short',timeStyle:'medium',hour12:false});
-function draw(rows){const data=rows.filter(row=>row&&row[0]).map(([date,p,status,ref,label])=>({date,p:p===''?null:Number(p),status,ref,label,t:Date.parse(date+'+07:00')})).sort((a,b)=>a.t-b.t);
+// Revised recovery scenario, applied to both snapshot and live sheet data.
+const HOUR=3600000, DAY=24*HOUR, ICT=7*HOUR;
+const asTime=d=>Date.parse(d+'+07:00');
+const asICT=t=>new Date(Math.round(t/60000)*60000+ICT).toISOString().slice(0,16);
+function revisedRows(rows){
+ const oldFuture=new Set(['forecast','operation','operation2','linepack','egat_start','egat_complete']);
+ const kept=rows.filter(r=>!oldFuture.has(r[2]));
+ const actual=kept.filter(r=>r[2]==='actual'&&r[1]!==''&&Number.isFinite(Number(r[1]))).sort((a,b)=>asTime(a[0])-asTime(b[0]));
+ const last=actual.at(-1);if(!last)throw Error('Missing actual pressure');
+ const start=Math.max(asTime('2026-12-04T18:00'),asTime(last[0]));
+ const repair=start+7*DAY,retest=repair+3*DAY,end=retest+5*DAY;
+ const p=Number(last[1]),low=5.6;
+ const add=(t,v,label)=>kept.push([asICT(t),String(v),'forecast','',label]);
+ add(start,p,'Depressurization starts (estimated) · 50 barG test failed');
+ add(repair,low,'Depressurization complete · Start repair');
+ add(retest,low,'Repair complete · Start retest');
+ const plan=kept.filter(r=>['dp1_plan','plan_trace'].includes(r[2])&&r[1]!==''&&Number.isFinite(Number(r[1]))).sort((a,b)=>asTime(a[0])-asTime(b[0]));
+ if(plan.length<2||asTime(plan.at(-1)[0])<=asTime(plan[0][0]))throw Error('Missing original test profile');
+ const first=asTime(plan[0][0]),span=asTime(plan.at(-1)[0])-first;
+ for(let i=1;i<plan.length;i++){
+  const r=plan[i],t=retest+5*DAY*(asTime(r[0])-first)/span;
+  add(t,Number(r[1]),i===plan.length-1?'Expected retest complete · gas readiness not confirmed':'Retest · original JDA plan profile (time-scaled estimate)');
+ }
+ return {rows:kept,start,repair,retest,end,p,slope:(low-p)/(7*24)};
+}
+function draw(rows){const revised=revisedRows(rows);rows=revised.rows;const data=rows.filter(row=>row&&row[0]).map(([date,p,status,ref,label])=>({date,p:p===''?null:Number(p),status,ref,label,t:Date.parse(date+'+07:00')})).sort((a,b)=>a.t-b.t);
 if(!data.length||data.some(d=>!Number.isFinite(d.t)))throw Error('date');
 const svg=document.querySelector('svg'),cards=document.querySelector('section');svg.dataset.bottom=0;svg.replaceChildren();cards.replaceChildren();
 function node(name,attrs,txt){const el=document.createElementNS('http://www.w3.org/2000/svg',name);for(const k in attrs)el.setAttribute(k,attrs[k]);if(txt!=null)el.textContent=txt;svg.append(el);return el}
 const day=86400000,start=Date.parse(data[0].date.slice(0,10)+'T00:00+07:00'),days=Math.floor((data.at(-1).t-start)/day)+1,x=t=>66+1330*(t-start)/(day*days),y=p=>430-p*3.55;
 const label=(xx,yy,t,size=13)=>node('text',{x:xx,y:yy,'font-size':size,fill:'#254761','text-anchor':'middle'},t);
-for(let i=0;i<days;i++){const t=start+i*day,w=1330/days;node('rect',{x:x(t),y:55,width:w,height:375,fill:i%2?'#f2f7fa':'#fff'});const title=new Date(t+7*3600000).toISOString().slice(0,10);label(x(t)+w/2,34,title,16);for(let h=0;h<24;h+=6){let xx=x(t+h*3600000);node('line',{x1:xx,x2:xx,y1:55,y2:430,stroke:h?'#e7edf1':'#abbecb'});label(xx,455,String(h).padStart(2,'0')+':00')}const items=data.filter(d=>d.date.startsWith(title)&&!['linepack_point','plan_trace','jda_trace_sample'].includes(d.status));
-let cy=510;const left=x(t)+5;
-function cardText(y,text,size,bold){return node('text',{x:left+10,y,'font-size':size,'font-weight':bold?700:400,fill:'#23445a'},text)}
-label(x(t)+w/2,491,title,16);
-for(const d of items){const purple=(d.status==='purge'||d.status.startsWith('linepack')),blue=d.status==='forecast'||d.status==='dp1_plan';const lines=[''];for(const word of d.label.split(' ')){if((lines.at(-1)+' '+word).trim().length>Math.floor((w-34)/7.3))lines.push(word);else lines[lines.length-1]=(lines.at(-1)+' '+word).trim()}
-const ht=38+18*lines.length;node('rect',{x:left,y:cy,width:w-10,height:ht,rx:7,fill:(d.status.startsWith('operation')||d.status.startsWith('egat_'))?'#d6f2e5':purple?'#f5eef9':blue?'#eff6fc':'#fff6d8',stroke:(d.status.startsWith('operation')||d.status.startsWith('egat_'))?'#318767':purple?'#d9bde5':blue?'#bed6ec':'#e9d593'});cardText(cy+21,d.date.slice(11,16)+(d.ref?'  |  Ref '+d.ref:'')+(d.p===null?'':'  ·  '+d.p+' barG'),15,true);lines.forEach((l,j)=>cardText(cy+42+18*j,l,14,false));cy+=ht+6}
-svg.dataset.bottom=Math.max(Number(svg.dataset.bottom||0),cy+12);node('line',{x1:x(t),x2:x(t),y1:465,y2:cy,stroke:'#d7e2e9'})}
+// Keep the entire long-term profile visible; wrap event cards into readable rows below it.
+for(let i=0;i<days;i++){
+ const t=start+i*day,w=1330/days,title=asICT(t).slice(0,10);
+ node('rect',{x:x(t),y:55,width:w,height:375,fill:i%2?'#f2f7fa':'#fff'});
+ label(x(t)+w/2,34,days>9?title.slice(8,10)+'/'+title.slice(5,7):title,days>9?12:16);
+ for(let h=0;h<24;h+=6){let xx=x(t+h*HOUR);node('line',{x1:xx,x2:xx,y1:55,y2:430,stroke:h?'#e7edf1':'#abbecb'});if(days<=9||h===0)label(xx,455,String(h).padStart(2,'0')+':00',days>9?10:13)}
+}
+for(const [from,to,name,fill] of [[revised.start,revised.repair,'Depressurization · 7 days','#dbeaf8'],[revised.repair,revised.retest,'Repair · 3 days','#fce8c6'],[revised.retest,revised.end,'Retest · 5 days','#d9e9f9']]){
+ const left=x(from),width=x(to)-left;node('rect',{x:left,y:465,width,height:25,rx:4,fill,stroke:'#6688a3'});
+ label(left+width/2,482,name,12);
+}
+const groups=[...new Set(data.filter(d=>!['linepack_point','plan_trace','jda_trace_sample'].includes(d.status)).map(d=>d.date.slice(0,10)))];
+const cols=5,w=1330/cols;let rowTop=510,rowBottom=rowTop;
+for(let i=0;i<groups.length;i++){
+ if(i>0&&i%cols===0){rowTop=rowBottom+20;rowBottom=rowTop}
+ const title=groups[i],left=66+(i%cols)*w+5;
+ label(left+(w-10)/2,rowTop+15,title,15);let cy=rowTop+26;
+ for(const d of data.filter(d=>d.date.startsWith(title)&&!['linepack_point','plan_trace','jda_trace_sample'].includes(d.status))){
+  const purple=d.status==='purge'||d.status.startsWith('linepack'),blue=d.status==='forecast',orange=d.status==='dp1_plan';const lines=[''];
+  for(const word of d.label.split(' ')){if((lines.at(-1)+' '+word).trim().length>Math.floor((w-34)/7.3)&&lines.at(-1))lines.push(word);else lines[lines.length-1]=(lines.at(-1)+' '+word).trim()}
+  const ht=38+18*lines.length;
+  node('rect',{x:left,y:cy,width:w-10,height:ht,rx:7,fill:purple?'#f5eef9':blue?'#eff6fc':orange?'#fff1e5':'#fff6d8',stroke:purple?'#d9bde5':blue?'#bed6ec':orange?'#e8b58b':'#e9d593'});
+  const cardText=(yy,txt,size,bold)=>node('text',{x:left+10,y:yy,'font-size':size,'font-weight':bold?700:400,fill:'#23445a'},txt);
+  cardText(cy+21,d.date.slice(11,16)+(d.ref?' | Ref '+d.ref:'')+(d.p===null?'':' · '+d.p+' barG'),14,true);
+  lines.forEach((l,j)=>cardText(cy+42+18*j,l,13,false));cy+=ht+6;
+ }
+ rowBottom=Math.max(rowBottom,cy);
+}
+svg.dataset.bottom=rowBottom+12;
 svg.setAttribute('viewBox','0 0 1440 '+svg.dataset.bottom);
 for(let p=0;p<=100;p+=20){node('line',{x1:66,x2:1396,y1:y(p),y2:y(p),stroke:'#d4e1e9'});label(40,y(p)+4,p);label(1420,y(p)+4,Math.round(p/0.0689475729).toLocaleString('en-US'),12)}
 label(40,52,'barG',13);label(1420,52,'psig',13);
@@ -39,65 +86,35 @@ function rateTag(a,b,color,offset){const slope=(b.p-a.p)*3600000/(b.t-a.t);if(!N
  label(xx,cy-3,a.p+' barG',12).setAttribute('fill',color);
  label(xx,cy+11,text,11).setAttribute('fill',color);
  return;
-}const tag=slope.toFixed(color==='#903eaa'?2:1);node('rect',{x:xx-36,y:yy-12,width:72,height:18,rx:5,fill:'white',stroke:color,'stroke-width':0.8});label(xx,yy+1,tag+' bar/hr',11).setAttribute('fill',color)}
+}const tag=slope.toFixed(color==='#225e93'&&slope<0?3:2);node('rect',{x:xx-36,y:yy-12,width:72,height:18,rx:5,fill:'white',stroke:color,'stroke-width':0.8});label(xx,yy+1,tag+' bar/hr',11).setAttribute('fill',color)}
 for(const [points,color,ink] of [[yellow,'#efb800','#856200'],[[last,...forecast],'#2679be','#225e93']]){node('polyline',{points:points.map(d=>x(d.t)+','+y(d.p)).join(' '),fill:'none',stroke:color,'stroke-width':4});for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i];if(b.t<=a.t)continue;if(points===yellow)continue;if(b.p===a.p&&i>1&&points[i-2].p===a.p)continue;rateTag(a,b,ink,i%2?-18:23)}}
-if(forecast.length){let d=forecast.at(-1);node('line',{x1:x(d.t),x2:1396,y1:y(d.p),y2:y(d.p),stroke:'#2679be','stroke-width':4})}
-const pack=data.filter(d=>d.status.startsWith('linepack')&&d.p!==null);
-if(pack.length){
- const ready=pack.find(d=>d.status==='linepack'),purge=pack.filter(d=>d.status==='linepack_point'),origin=purge.at(-1);
- const feed=[...yellow,...forecast],hour=3600000;
- function upstream(t){const hi=feed.findIndex(d=>d.t>=t);if(hi<0)return feed.at(-1).p;if(!hi)return feed[0].p;const a=feed[hi-1],b=feed[hi];return a.p+(b.p-a.p)*(t-a.t)/(b.t-a.t)}
- const drawPack=(pts,dashed=false)=>node('polyline',{points:pts.map(d=>x(d.t)+','+y(d.p)).join(' '),fill:'none',stroke:'#903eaa','stroke-width':3,'stroke-dasharray':dashed?'7 4':'none','stroke-linejoin':'round'});
- drawPack(purge);
- if(origin&&ready){
- const reading=pack.find(d=>d.status==='linepack_actual'&&d.t>origin.t);
- const rate=reading?(reading.p-origin.p)*hour/(reading.t-origin.t):4;
- const target=ready.p,free=t=>origin.p+rate*(t-origin.t)/hour,stop=start+days*day;
- const knots=[...new Set([origin.t,...feed.map(d=>d.t).filter(t=>t>origin.t&&t<stop),origin.t+(target-origin.p)*hour/rate,stop])].sort((a,b)=>a-b);
- const times=new Set(knots);
- for(let j=1;j<knots.length;j++){const a=knots[j-1],b=knots[j];for(const diff of [t=>free(t)-upstream(t),t=>upstream(t)-target]){const u=diff(a),v=diff(b);if(u*v<0)times.add(a+(b-a)*u/(u-v))}}
- const pts=[...times].sort((a,b)=>a-b).map(t=>({t,p:Math.min(free(t),upstream(t),target)}));
- let marked=false,tagged=false;
- for(let j=1;j<pts.length;j++){const a=pts[j-1],b=pts[j],m=(a.t+b.t)/2,shared=upstream(m)<target&&upstream(m)<=free(m);drawPack([a,b],shared);
- if(!tagged&&b.p>a.p&&b.t-a.t>3*hour){rateTag(a,b,'#903eaa',22);tagged=true}
- if(shared&&!marked){node('circle',{cx:x(a.t),cy:y(a.p),r:4,fill:'#903eaa'});label(x(a.t),y(a.p)+32,'PTT = JDA · '+a.p.toFixed(1)+' barG',12).setAttribute('fill','#77318d');marked=true}}
- const eg=data.find(d=>d.status==='egat_start'),completed=data.find(d=>d.status==='egat_complete');
- if(eg&&completed){
-  const color='#318767',limit=completed.p,ramp=t=>eg.p+6*(t-eg.t)/hour,ptt=t=>Math.min(free(t),upstream(t),target);
-  const boundaries=[...new Set([eg.t,...pts.map(d=>d.t).filter(t=>t>eg.t&&t<stop),stop])].sort((a,b)=>a-b);
-  const breaks=new Set(boundaries);
-  for(let k=1;k<boundaries.length;k++){const a=boundaries[k-1],b=boundaries[k];for(const difference of [t=>ramp(t)-ptt(t),t=>ptt(t)-limit,t=>ramp(t)-limit]){const u=difference(a),v=difference(b);if(u*v<0)breaks.add(a+(b-a)*u/(u-v))}}
-  const points=[...breaks].sort((a,b)=>a-b).map(t=>({t,p:Math.min(ramp(t),ptt(t),limit)}));
-  let done=false,rateShown=false;
-  for(let k=1;k<points.length;k++){const a=points[k-1],b=points[k],m=(a.t+b.t)/2,shared=ptt(m)<limit&&ramp(m)>=ptt(m);
-   node('line',{x1:x(a.t),y1:y(a.p),x2:x(b.t),y2:y(b.p),stroke:color,'stroke-width':3,'stroke-dasharray':shared?'2 6':'none'});
-   if(!rateShown&&!shared&&b.t-a.t>2*hour&&b.p>a.p){rateTag(a,b,color,20);rateShown=true}
-   if(!done&&b.p>=limit-0.00001){node('circle',{cx:x(b.t),cy:y(limit),r:5,fill:'white',stroke:color,'stroke-width':2});label(x(b.t)+83,y(limit)+18,'EGAT Pipeline Completed',13).setAttribute('fill',color);done=true}
-  }
- }
- for(const d of pack.filter(v=>v.status==='linepack'))node('circle',{cx:x(d.t),cy:y(Math.min(target,upstream(d.t),free(d.t))),r:4,fill:'white',stroke:'#903eaa','stroke-width':2});
- label(x(ready.t)+38,y(target)+22,ready.date.slice(11,16)+' · '+target+' barG',14).setAttribute('fill','#903eaa')
- }}
+// Forecast ends at the expected retest completion, not a confirmed sustained pressure.
+const purge=data.filter(d=>d.status==='linepack_point'&&d.p!==null);
+if(purge.length)node('polyline',{points:purge.map(d=>x(d.t)+','+y(d.p)).join(' '),fill:'none',stroke:'#903eaa','stroke-width':3,'stroke-linejoin':'round'});
+for(const reading of data.filter(d=>d.status==='linepack_actual'&&d.p!==null)){
+ const marker=node('circle',{cx:x(reading.t),cy:y(reading.p),r:5,fill:'white',stroke:'#903eaa','stroke-width':2});
+ const tip=document.createElementNS(svg.namespaceURI,'title');tip.textContent=reading.date+' ICT · PTT reported '+reading.p+' barG';marker.append(tip);
+}
 for(const d of data){if(d.status==='jda_trace_sample'||d.status==='plan_trace'||d.status.startsWith('linepack')||d.status.startsWith('egat_')||d.p===null)continue;const c=node('circle',{cx:x(d.t),cy:y(d.p),r:d.ref?10:5,fill:d.ref?'#92440e':d.status==='dp1_plan'?'#e7822d':d.ref?'#193e59':d.status==='forecast'?'#2679be':'#efb800'});const tip=document.createElementNS(svg.namespaceURI,'title');tip.textContent=d.date+' ICT · '+d.p+' barG · '+d.label;c.append(tip);if(d.ref)label(x(d.t),y(d.p)+4,d.ref).setAttribute('fill','white')}
 const footY=Number(svg.dataset.bottom)+22;
 node('line',{x1:66,x2:1396,y1:footY-17,y2:footY-17,stroke:'#cad8e1'});
 node('text',{id:'exportStamp',x:66,y:footY,'text-anchor':'start','font-size':14,fill:'#405c70'},lastExportTime||'Export date/time (ICT): —');
 node('text',{x:1396,y:footY,'text-anchor':'end','font-size':14,fill:'#405c70'},'Efficiency Section, Chana Power Plant');
 svg.dataset.bottom=footY+14;svg.setAttribute('viewBox','0 0 1440 '+svg.dataset.bottom);
-summary.textContent='Latest actual · '+last.date.replace('T',' ')+' ICT · '+last.p+' barG'}
+summary.textContent='50 barG TEST FAILED · Actual '+last.p+' barG ('+last.date.replace('T',' ')+' ICT) · Revised forecast: '+revised.slope.toFixed(3)+' bar/hr · Expected retest complete '+asICT(revised.end).replace('T',' ')+' ICT (estimated)'}
 draw(snapshot);
 exportPng.onclick=async function(){const btn=this;btn.disabled=true;try{
 const stamp='Export date/time: '+exportClock.format(new Date())+' ICT';
 const clone=chart.cloneNode(true);clone.querySelector('#exportStamp').textContent=stamp;
 const height=Number(clone.dataset.bottom),ns='http://www.w3.org/2000/svg';clone.setAttribute('xmlns',ns);clone.setAttribute('font-family','Arial, sans-serif');clone.setAttribute('viewBox','0 -100 1440 '+(height+100));clone.setAttribute('width','1440');clone.setAttribute('height',height+100);
-for(const [y,text,size] of [[-65,'PRESSURE PROFILE & KEY ACTIVITIES',27],[-38,summary.textContent,17],[-12,'JDA Actual (yellow) · JDA Plan (orange dashed)   ·   Actual (yellow)   ·   Forecast (blue)   ·   PTT (purple) · EGAT (green)   |   Pressure in barG',15]]){const el=document.createElementNS(ns,'text');Object.entries({x:66,y,fill:'#193d58','font-size':size}).forEach(([k,v])=>el.setAttribute(k,v));el.textContent=text;clone.append(el)}
+for(const [y,text,size] of [[-65,'PRESSURE PROFILE & KEY ACTIVITIES',27],[-38,summary.textContent,17],[-12,'JDA Actual (yellow) · Original Plan (orange dashed) · Revised Forecast (blue) · PTT (purple) · EGAT / FG readiness pending | barG',15]]){const el=document.createElementNS(ns,'text');Object.entries({x:66,y,fill:'#193d58','font-size':size}).forEach(([k,v])=>el.setAttribute(k,v));el.textContent=text;clone.append(el)}
 const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml;charset=utf-8'}));try{const im=new Image();im.src=url;await im.decode();const canvas=document.createElement('canvas');canvas.width=2880;canvas.height=(height+100)*2;const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(im,0,0,canvas.width,canvas.height);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));const link=document.createElement('a');link.download='chn-pipeline-pressure-profile.png';link.href=URL.createObjectURL(blob);link.click();lastExportTime=stamp;chart.querySelector('#exportStamp').textContent=stamp;setTimeout(()=>URL.revokeObjectURL(link.href),60000)}finally{URL.revokeObjectURL(url)}
 }catch{alert('PNG export failed. Please retry.')}finally{btn.disabled=false}};
 function sheetLoaded(response){
  try {
  const rows=response.table.rows.filter(row=>row?.c?.[0]?.v!=null).map(row=>Array.from({length:5},(_,i)=>String(row.c[i]?.v??'')));
  for(const row of rows){const m=row[0].match(/^Date\((.+)\)$/);if(m){const [y,mo,d,h=0,min=0]=m[1].split(',').map(Number);const pad=v=>String(v).padStart(2,'0');row[0]=y+'-'+pad(mo+1)+'-'+pad(d)+'T'+pad(h)+':'+pad(min)}}
- draw(rows);source.textContent='ข้อมูลจาก Google Sheets · เวลาไทย (ICT)'
+ draw(rows);source.textContent='Actual / Original plan: Google Sheets · Revised forecast: recovery scenario (7 + 3 + 5 days) · ICT'
  }catch{source.textContent='แสดงข้อมูลตามภาพ · ยังไม่ได้ซิงก์กับชีต'}
 }
 </script><script src="https://docs.google.com/spreadsheets/d/1IW4YfZRmr3A4j5PkN7OVOZxQOENCvmCRoVqYVvY58JE/gviz/tq?gid=958083188&amp;headers=1&amp;tqx=responseHandler%3AsheetLoaded" onerror="source.textContent='แสดงข้อมูลตามภาพ · ยังไม่ได้ซิงก์กับชีต'"></script></html>
