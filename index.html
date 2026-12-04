@@ -14,7 +14,8 @@ for(const d of items){const purple=(d.status==='purge'||d.status.startsWith('lin
 const ht=38+18*lines.length;node('rect',{x:left,y:cy,width:w-10,height:ht,rx:7,fill:(d.status==='operation'||d.status.startsWith('egat_'))?'#d6f2e5':purple?'#f5eef9':blue?'#eff6fc':'#fff6d8',stroke:(d.status==='operation'||d.status.startsWith('egat_'))?'#318767':purple?'#d9bde5':blue?'#bed6ec':'#e9d593'});cardText(cy+21,d.date.slice(11,16)+(d.ref?'  |  Ref '+d.ref:'')+(d.p===null?'':'  ·  '+d.p+' barG'),15,true);lines.forEach((l,j)=>cardText(cy+42+18*j,l,14,false));cy+=ht+6}
 svg.dataset.bottom=Math.max(Number(svg.dataset.bottom||0),cy+12);node('line',{x1:x(t),x2:x(t),y1:465,y2:cy,stroke:'#d7e2e9'})}
 svg.setAttribute('viewBox','0 0 1440 '+svg.dataset.bottom);
-for(let p=0;p<=100;p+=20){node('line',{x1:66,x2:1396,y1:y(p),y2:y(p),stroke:'#d4e1e9'});label(40,y(p)+4,p)}
+for(let p=0;p<=100;p+=20){node('line',{x1:66,x2:1396,y1:y(p),y2:y(p),stroke:'#d4e1e9'});label(40,y(p)+4,p);label(1420,y(p)+4,Math.round(p/0.0689475729).toLocaleString('en-US'),12)}
+label(40,52,'barG',13);label(1420,52,'psig',13);
 for(const op of data.filter(d=>d.status==='operation')){
  const left=x(op.t),top=y(14),height=y(6)-top;
  node('rect',{x:left,y:top,width:1396-left,height,rx:4,fill:'#d6f2e5',stroke:'#318767'});
