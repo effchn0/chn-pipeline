@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CHN Pipeline | Pressure Profile</title><style>*{box-sizing:border-box}body{margin:0;font:16px system-ui;color:#193d58}header,footer{padding:24px 4%;background:#f1f6fa}h1{margin:0;font-size:clamp(24px,3vw,40px)}main{padding:22px 3%}a{color:#246797}section{display:flex;gap:14px;overflow:auto}article{flex:1;min-width:185px}article p{padding:10px;margin:5px 0;background:#fff4bb;border-left:3px solid #e3b800;font-size:14px}article .forecast{background:#eff6fc;border-color:#307cc0}article .purge{background:#f6eef9;border-color:#994ab1}.plot{overflow:auto}svg{width:100%;min-width:900px}small{display:block;margin-top:5px}b{font-weight:650}body{background:#edf2f6}header{background:#123149;color:white;border-bottom:4px solid #e9b533;padding:25px 4%}header p{color:#d3e2ec}header a,button{display:inline-block;padding:9px 15px;border-radius:7px;font:600 14px system-ui;text-decoration:none}header a{color:white;background:#284b63}button{border:0;background:#ffd263;color:#213245;cursor:pointer;margin-left:8px}main{margin:20px 2%;border:1px solid #d5e1e9;border-radius:14px;background:white;padding:22px 1%}svg{min-width:1180px;font-family:Arial,sans-serif;display:block}footer{font-size:14px} .plot{margin-top:10px}.schedule-wrap{overflow:auto;margin:0 12px 20px}.schedule-table{border-collapse:collapse;width:100%;min-width:1050px;font-size:13px}.schedule-table th{background:#123149;color:#fff;text-align:left;white-space:nowrap}.schedule-table th,.schedule-table td{padding:9px 10px;border-bottom:1px solid #d5e1e9}.schedule-table tr:nth-child(even){background:#f9edef}.schedule-table tr.done td:nth-child(7){color:#237448;font-weight:700}.schedule-table tr.ongoing{background:#e3f2ff}.schedule-table tr.ongoing td:nth-child(7){color:#225e93;font-weight:700}.schedule-table tr:last-child{background:#e8f4e9}.current-status{display:flex;align-items:baseline;gap:8px 16px;flex-wrap:wrap;margin:14px 0 8px;padding:12px 15px;border:1px solid #bdd4e7;border-left:4px solid #2679be;border-radius:9px;background:#f0f7ff;color:#225e93}.current-status.actual{background:#fff7d9;border-color:#e8cb69;border-left-color:#e3b800;color:#856200}.current-status.unavailable{background:#f1f4f6;border-color:#c9d3da;border-left-color:#8295a4;color:#405c70}.current-status strong{font-size:24px;line-height:1.2}.current-status .status-kind{font-size:12px;font-weight:700;letter-spacing:.04em}.current-status .status-detail{font-size:13px}.range-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0 4px}.range-tools button{margin:0;background:#e8eff5;color:#244860;border:1px solid #d0dee8;padding:8px 13px}.range-tools button.active{background:#225e93;color:white;border-color:#225e93}.range-tools button:disabled{opacity:.4;cursor:default}.range-tools .range-label{font-size:14px;font-weight:650;color:#254761;margin:0 5px;min-width:180px;text-align:center}.range-tools .nav{display:flex;gap:5px;align-items:center}@media(max-width:600px){.range-tools{gap:5px}.range-tools button{padding:7px 10px}}</style><header><h1>PRESSURE PROFILE &amp; KEY ACTIVITIES</h1><p id="summary"></p><a href="https://docs.google.com/spreadsheets/d/1IW4YfZRmr3A4j5PkN7OVOZxQOENCvmCRoVqYVvY58JE/edit">Google Sheets ↗</a><button id="exportPng">Export PNG ↓</button></header><main><b>Pressure profile · psi (bar) · gauge</b>　<span style="color:#957100">● JDA Actual (measured)</span>　<span style="color:#ab6325">┄ New JDA Plan</span>　<span style="color:#2777bd">● Forecast (schedule)</span>　<span style="color:#903eaa">● PTT Pipeline / Forecast</span>　<span style="color:#318767">● EGAT / CHN-C21 residual &amp; scenario</span><small>NEW CYCLE · Actual DP1: 17 Dec 07:30 — 42.82 barG (621.0 psig); 08:40:13 — 638.3 psi (44.01 bar) (TTM pressure unit assumed), flow 197.08 MMSCFD. DP2: 1,599.0 psi (110.25 bar), flow 231.65 MMSCFD. DP1 CO₂ 20.03 / GHV 892.16; DP2 CO₂ 20.07 / GHV 892.27 (as displayed). Observed increase +1.02 bar/hr vs planned +1.30; schedule delay ~15 min. Orange retains previous baseline; blue forecast assumes +1.30 bar/hr and scheduled holds from latest checkpoint. Estimated Hour 0: 16 Dec 00:03 ICT. Final reduction to 85 barG: timing TBD. <b>Residual gas:</b> PTT 700 psig (48.26 barG); CHN-C21 650 psig (44.82 barG), assumed at 08:40. Conditional line-pack scenario uses prior planning assumptions (PTT +4 / EGAT +6 bar/hr, PTT planning target 1,087.8 psi (75 bar), MR model capped at PTT target, isolated against backflow, no consumption; CHN-C21 MR requirement strictly &gt;950 psi (65.50 bar)). CHN-C21 threshold is pressure only. CHN-C22 FG operation is an illustrative scenario, not a confirmed start time or verified C22 pressure criterion; C22 path, gas quality and all operating permissions must be confirmed.</small><div id="currentStatus" class="current-status unavailable" aria-label="Current pressure status"><span class="status-kind" id="currentKind">CURRENT STATUS</span><strong id="currentPressure">—</strong><span class="status-detail" id="currentDetail"></span></div><div class="range-tools" aria-label="Chart time range"><div role="group" aria-label="Duration"><button type="button" data-range="weekly" class="active" aria-pressed="true">Weekly</button><button type="button" data-range="monthly" aria-pressed="false">Monthly</button><button type="button" data-range="all" aria-pressed="false">All</button></div><div class="nav"><button type="button" id="rangePrev" aria-label="Previous period">‹</button><button type="button" id="rangeToday">Today</button><button type="button" id="rangeNext" aria-label="Next period">›</button><span class="range-label" id="rangeLabel" aria-live="polite"></span></div></div><div class="plot"><svg id="chart" viewBox="0 0 1440 495" aria-label="Gas pipeline pressure versus Thailand time"></svg></div><section id="cards"></section><h2 style="font-size:18px;margin:20px 12px 6px">Updated JDA schedule · 17 phases</h2><small style="margin:0 12px 10px">Phase status inferred at 17 Dec 08:40 from DP1 pressure and source schedule; earlier activities are not independently confirmed. Calendar times back-calculated; original hour ranges and pressure values retained.</small><div class="schedule-wrap"><table class="schedule-table"><thead><tr><th>Phase / Activity</th><th>Hours (Dur.)</th><th>Pressure · psi (bar)</th><th>DP1 (mmscfd)</th><th>DP2 (mmscfd)</th><th>Notes</th><th>Estimated status at checkpoint</th><th>Estimated ICT</th></tr></thead><tbody id="scheduleBody"></tbody></table></div></main><footer id="source">Source: JDA schedule + A18 platform + TTM monitoring, 17 Dec 08:40:13 ICT · calendar times estimated</footer><script>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CHN Pipeline | Pressure Profile</title><style>*{box-sizing:border-box}body{margin:0;font:16px system-ui;color:#193d58}header,footer{padding:24px 4%;background:#f1f6fa}h1{margin:0;font-size:clamp(24px,3vw,40px)}main{padding:22px 3%}a{color:#246797}section{display:flex;gap:14px;overflow:auto}article{flex:1;min-width:185px}article p{padding:10px;margin:5px 0;background:#fff4bb;border-left:3px solid #e3b800;font-size:14px}article .forecast{background:#eff6fc;border-color:#307cc0}article .purge{background:#f6eef9;border-color:#994ab1}.plot{overflow:auto}svg{width:100%;min-width:900px}small{display:block;margin-top:5px}b{font-weight:650}body{background:#edf2f6}header{background:#123149;color:white;border-bottom:4px solid #e9b533;padding:25px 4%}header p{color:#d3e2ec}header a,button{display:inline-block;padding:9px 15px;border-radius:7px;font:600 14px system-ui;text-decoration:none}header a{color:white;background:#284b63}button{border:0;background:#ffd263;color:#213245;cursor:pointer;margin-left:8px}main{margin:20px 2%;border:1px solid #d5e1e9;border-radius:14px;background:white;padding:22px 1%}svg{min-width:1180px;font-family:Arial,sans-serif;display:block}footer{font-size:14px} .plot{margin-top:10px}.schedule-wrap{overflow:auto;margin:0 12px 20px}.schedule-table{border-collapse:collapse;width:100%;min-width:1050px;font-size:13px}.schedule-table th{background:#123149;color:#fff;text-align:left;white-space:nowrap}.schedule-table th,.schedule-table td{padding:9px 10px;border-bottom:1px solid #d5e1e9}.schedule-table tr:nth-child(even){background:#f9edef}.schedule-table tr.done td:nth-child(7){color:#237448;font-weight:700}.schedule-table tr.ongoing{background:#e3f2ff}.schedule-table tr.ongoing td:nth-child(7){color:#225e93;font-weight:700}.schedule-table tr:last-child{background:#e8f4e9}.current-status{display:flex;align-items:baseline;gap:8px 16px;flex-wrap:wrap;margin:14px 0 8px;padding:12px 15px;border:1px solid #bdd4e7;border-left:4px solid #2679be;border-radius:9px;background:#f0f7ff;color:#225e93}.current-status.actual{background:#fff7d9;border-color:#e8cb69;border-left-color:#e3b800;color:#856200}.current-status.unavailable{background:#f1f4f6;border-color:#c9d3da;border-left-color:#8295a4;color:#405c70}.current-status strong{font-size:24px;line-height:1.2}.current-status .status-kind{font-size:12px;font-weight:700;letter-spacing:.04em}.current-status .status-detail{font-size:13px}.overview-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}.overview-grid article{min-width:0;border:1px solid #d8e3eb;border-top:4px solid var(--accent);border-radius:8px;padding:10px 12px;background:#fff}.overview-grid .k{font-size:12px;font-weight:700;color:#536c80}.overview-grid strong{display:block;font-size:clamp(17px,2vw,24px);margin:5px 0;color:#193d58;white-space:normal}.overview-grid small{font-size:12px;color:#526a7e;margin:0}.source-notes{font-size:13px;margin:12px 0;color:#526a7e}.source-notes summary{cursor:pointer;font-weight:650}.detail-toggle{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:#405c70;margin-left:auto}.detail-toggle input{accent-color:#225e93}@media(max-width:760px){.overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-toggle{margin-left:0}}.range-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0 4px}.range-tools button{margin:0;background:#e8eff5;color:#244860;border:1px solid #d0dee8;padding:8px 13px}.range-tools button.active{background:#225e93;color:white;border-color:#225e93}.range-tools button:disabled{opacity:.4;cursor:default}.range-tools .range-label{font-size:14px;font-weight:650;color:#254761;margin:0 5px;min-width:180px;text-align:center}.range-tools .nav{display:flex;gap:5px;align-items:center}@media(max-width:600px){.range-tools{gap:5px}.range-tools button{padding:7px 10px}}</style><header><h1>PRESSURE PROFILE &amp; KEY ACTIVITIES</h1><p id="summary"></p><a href="https://docs.google.com/spreadsheets/d/1IW4YfZRmr3A4j5PkN7OVOZxQOENCvmCRoVqYVvY58JE/edit">Google Sheets ↗</a><button id="exportPng">Export PNG ↓</button></header><main><b>Pressure profile · psi (bar) · gauge</b>　<span style="color:#957100">● JDA Actual (measured)</span>　<span style="color:#ab6325">┄ New JDA Plan</span>　<span style="color:#2777bd">● Forecast (schedule)</span>　<span style="color:#903eaa">● PTT Pipeline / Forecast</span>　<span style="color:#318767">● EGAT / CHN-C21 residual &amp; scenario</span><details class="source-notes"><summary>Source data &amp; forecast assumptions</summary><small>NEW CYCLE · Actual DP1: 17 Dec 07:30 — 42.82 barG (621.0 psig); 08:40:13 — 638.3 psi (44.01 bar) (TTM pressure unit assumed), flow 197.08 MMSCFD. DP2: 1,599.0 psi (110.25 bar), flow 231.65 MMSCFD. DP1 CO₂ 20.03 / GHV 892.16; DP2 CO₂ 20.07 / GHV 892.27 (as displayed). Observed increase +1.02 bar/hr vs planned +1.30; schedule delay ~15 min. Orange retains previous baseline; blue forecast assumes +1.30 bar/hr and scheduled holds from latest checkpoint. Estimated Hour 0: 16 Dec 00:03 ICT. Final reduction to 85 barG: timing TBD. <b>Residual gas:</b> PTT 700 psig (48.26 barG); CHN-C21 650 psig (44.82 barG), assumed at 08:40. Conditional line-pack scenario uses prior planning assumptions (PTT +4 / EGAT +6 bar/hr, PTT planning target 1,087.8 psi (75 bar), MR model capped at PTT target, isolated against backflow, no consumption; CHN-C21 MR requirement strictly &gt;950 psi (65.50 bar)). CHN-C21 threshold is pressure only. CHN-C22 FG operation is an illustrative scenario, not a confirmed start time or verified C22 pressure criterion; C22 path, gas quality and all operating permissions must be confirmed.</small></details><div id="currentStatus" class="current-status unavailable" aria-label="Current pressure status"><span class="status-kind" id="currentKind">CURRENT STATUS</span><strong id="currentPressure">—</strong><span class="status-detail" id="currentDetail"></span></div><div id="overviewGrid" class="overview-grid" aria-label="Key milestones"></div><div class="range-tools" aria-label="Chart time range"><div role="group" aria-label="Duration"><button type="button" data-range="weekly" class="active" aria-pressed="true">Weekly</button><button type="button" data-range="monthly" aria-pressed="false">Monthly</button><button type="button" data-range="all" aria-pressed="false">All</button></div><div class="nav"><button type="button" id="rangePrev" aria-label="Previous period">‹</button><button type="button" id="rangeToday">Today</button><button type="button" id="rangeNext" aria-label="Next period">›</button><span class="range-label" id="rangeLabel" aria-live="polite"></span></div><label class="detail-toggle"><input type="checkbox" id="showDetails"> Show details</label></div><div class="plot"><svg id="chart" viewBox="0 0 1440 495" aria-label="Gas pipeline pressure versus Thailand time"></svg></div><section id="cards"></section><h2 style="font-size:18px;margin:20px 12px 6px">Updated JDA schedule · 17 phases</h2><small style="margin:0 12px 10px">Phase status inferred at 17 Dec 08:40 from DP1 pressure and source schedule; earlier activities are not independently confirmed. Calendar times back-calculated; original hour ranges and pressure values retained.</small><div class="schedule-wrap"><table class="schedule-table"><thead><tr><th>Phase / Activity</th><th>Hours (Dur.)</th><th>Pressure · psi (bar)</th><th>DP1 (mmscfd)</th><th>DP2 (mmscfd)</th><th>Notes</th><th>Estimated status at checkpoint</th><th>Estimated ICT</th></tr></thead><tbody id="scheduleBody"></tbody></table></div></main><footer id="source">Source: JDA schedule + A18 platform + TTM monitoring, 17 Dec 08:40:13 ICT · calendar times estimated</footer><script>
 // New JDA schedule reported 17 Dec 2026. Previous test cycle cancelled.
 const dp1Psi=621.0,dp1Bar=dp1Psi*0.0689475729;
 const latestBar=44.01;
@@ -88,13 +88,29 @@ function renderSchedule(){
  schedule.forEach(r=>{
   const tr=document.createElement('tr');tr.className=phaseStatus(r).startsWith('Elapsed')?'done':phaseStatus(r).startsWith('Ongoing')?'ongoing':'planned';
   const pressure=r[3]===null?'Reduce to '+pressureText(85):r[4]===r[5]?'Hold '+pressureText(r[4]):pressureText(r[4])+' → '+pressureText(r[5]);
-  const timing=r[3]===null?'After final hold · TBD':asICT(atHour(r[2])).replace('T',' ')+' – '+asICT(atHour(r[3])).replace('T',' ');
+  const timing=r[3]===null?'After final hold · TBD':milestoneStamp(atHour(r[2]))+' – '+milestoneStamp(atHour(r[3]));
   [r[0],r[1],pressure,String(r[6]),String(r[7]),r[8],phaseStatus(r),timing].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});body.append(tr);
  });
 }
 const midnightICT=t=>Math.floor((t+ICT)/DAY)*DAY-ICT;
+const weekday=t=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(t+ICT).getUTCDay()];
+const dayShort=t=>asICT(t).slice(8,10)+'/'+asICT(t).slice(5,7);
+const dayCaption=t=>dayShort(t)+' ('+weekday(t)+')';
+const milestoneStamp=t=>t===null?'TBD':dayCaption(t)+' · '+asICT(t).slice(11,16)+' ICT';
+let detailed=false;
+function renderOverview(revised){
+ const el=document.getElementById('overviewGrid');el.replaceChildren();
+ const items=[
+ ['PTT residual',pressureShort(revised.pack.ptt0),'Reported · checkpoint time assumed','#903eaa'],
+ ['CHN-C21 residual',pressureShort(revised.pack.chn0),'Reported · checkpoint time assumed','#318767'],
+ ['CHN-C21 MR > 950 psi',milestoneStamp(revised.pack.mrCross),'65.50 bar · pressure threshold only','#318767'],
+ ['CHN-C22 FG Operation (EST.)',milestoneStamp(revised.pack.operation),'Conditional scenario · not confirmed','#318767']
+ ];
+ for(const [title,value,sub,color] of items){const card=document.createElement('article');card.style.setProperty('--accent',color);for(const [tag,cls,text] of [['div','k',title],['strong','',value],['small','',sub]]){const n=document.createElement(tag);n.className=cls;n.textContent=text;card.append(n)}el.append(card)}
+}
 let rangeMode='weekly',anchor=midnightICT(Date.now()),currentRows=snapshot,followToday=true,lastToday=anchor,currentStatusExport='';
 const rangeLabel=document.getElementById('rangeLabel');
+document.getElementById('showDetails').addEventListener('change',e=>{detailed=e.target.checked;draw(currentRows)});
 const rangeButtons=[...document.querySelectorAll('[data-range]')];
 const rangePrev=document.getElementById('rangePrev'),rangeNext=document.getElementById('rangeNext'),rangeToday=document.getElementById('rangeToday');
 function monthStart(t,shift=0){
@@ -152,12 +168,13 @@ function updateStatusCard(status){
 }
 function draw(rows){const revised=revisedRows(rows);rows=revised.rows;const data=rows.filter(row=>row&&row[0]).map(([date,p,status,ref,label])=>({date,p:p===''?null:Number(p),status,ref,label,t:Date.parse(date+'+07:00')})).sort((a,b)=>a.t-b.t);
 if(!data.length||data.some(d=>!Number.isFinite(d.t)))throw Error('date');
+renderOverview(revised);
 const svg=document.querySelector('svg'),cards=document.querySelector('section');svg.dataset.bottom=0;svg.replaceChildren();cards.replaceChildren();
 function node(name,attrs,txt){const el=document.createElementNS('http://www.w3.org/2000/svg',name);for(const k in attrs)el.setAttribute(k,attrs[k]);if(txt!=null)el.textContent=txt;svg.append(el);return el}
 const day=DAY,[start,end]=bounds(data),days=Math.round((end-start)/day),x=t=>66+1330*(t-start)/(end-start),y=p=>430-p*3.55;
 const today=midnightICT(Date.now()),visible=t=>t>=start&&t<end;
 const visibleData=data.filter(d=>visible(d.t));
-rangeLabel.textContent=asICT(start).slice(0,10)+' – '+asICT(end-DAY).slice(0,10)+' ICT';
+rangeLabel.textContent=dayCaption(start)+' – '+dayCaption(end-DAY)+' ICT';
 rangeButtons.forEach(b=>{const selected=b.dataset.range===rangeMode;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected))});
 rangePrev.disabled=rangeNext.disabled=rangeToday.disabled=rangeMode==='all';
 // Interpolate at the viewport edges so a segment remains visible even when neither original point lies inside.
@@ -218,7 +235,7 @@ function lineInRange(points,attrs){
 }
 function renderAnnotations(){
  const occupied=[];
- for(const item of annotations.sort((a,b)=>b.priority-a.priority)){
+ for(const item of annotations.filter(a=>detailed||a.priority>=45).sort((a,b)=>b.priority-a.priority)){
   const r=placeLabel(item,graphSegments,graphMarkers,occupied);
   if(!r)continue; // Full information remains in event cards, schedule and status header.
   // A callout line clarifies which checkpoint the displaced label belongs to.
@@ -236,10 +253,16 @@ const label=(xx,yy,t,size=13)=>node('text',{x:xx,y:yy,'font-size':size,fill:'#25
 // Keep the entire long-term profile visible; wrap event cards into readable rows below it.
 for(let i=0;i<days;i++){
  const t=start+i*day,w=1330/days,title=asICT(t).slice(0,10);
- node('rect',{x:x(t),y:55,width:w,height:375,fill:t===today?'#fff5d7':i%2?'#f2f7fa':'#fff'});
- if(days<=40||i%Math.ceil(days/35)===0)label(x(t)+w/2,34,days>9?title.slice(8,10)+'/'+title.slice(5,7):title,days>9?12:16);
- if(t===today)label(x(t)+w/2,49,'TODAY',10).setAttribute('fill','#9c6b00');
- for(let h=0;h<24;h+=6){let xx=x(t+h*HOUR);node('line',{x1:xx,x2:xx,y1:55,y2:430,stroke:h?'#e7edf1':'#abbecb'});if(days<=9||(h===0&&days<=40))label(xx,455,String(h).padStart(2,'0')+':00',days>9?10:13)}
+ const weekend=['Sat','Sun'].includes(weekday(t)),cx=x(t)+w/2;
+ node('rect',{x:x(t),y:55,width:w,height:375,fill:t===today?'#fff7dc':weekend?'#eef3f7':i%2?'#f8fafc':'#fff'});
+ if(days<=40||i%Math.ceil(days/35)===0){
+  const head=label(cx,w<110?23:31,w<110?dayShort(t):dayCaption(t),w<75?11:16);head.setAttribute('font-weight','700');
+  if(w<110)label(cx,38,'('+weekday(t)+')',10).setAttribute('fill',weekend?'#a65a49':'#65798b');
+  else if(weekend)head.setAttribute('fill','#a65a49');
+ }
+ if(t===today)label(cx,49,'TODAY',10).setAttribute('fill','#9c6b00');
+ for(let h=0;h<24;h+=6){let xx=x(t+h*HOUR);if(h===0||detailed||h===12)node('line',{x1:xx,x2:xx,y1:55,y2:430,stroke:h?'#e9eff3':'#aebfca','stroke-width':h?0.7:1.2});if(days<=9&&(detailed||h===0||h===12))label(xx,455,String(h).padStart(2,'0')+':00',12)}
+
 }
 for(const [from,to,name,fill] of schedule.filter(r=>r[3]!==null).map(r=>[atHour(r[2]),atHour(r[3]),r[0],phaseStatus(r).startsWith('Elapsed')?'#d6f2e5':phaseStatus(r).startsWith('Ongoing')?'#b8d9f5':r[0].includes('Hold')?'#fce8c6':'#dbeaf8'])){
  const lo=Math.max(from,start),hi=Math.min(to,end);if(hi<=lo)continue;
@@ -251,13 +274,14 @@ const excluded=new Set(['linepack_point','plan_trace','forecast_trace','jda_trac
 const w=1330/days,cardTop=570,compact=w<110;
 let rowBottom=cardTop+30,hasEvents=false;
 const byDay=new Map();
-for(const d of visibleData){if(excluded.has(d.status))continue;const key=d.date.slice(0,10);if(!byDay.has(key))byDay.set(key,[]);byDay.get(key).push(d)}
+for(const d of visibleData){if(excluded.has(d.status)||(!detailed&&d.status==='schedule_event'&&!d.label.includes('Final Hold')&&!d.label.includes('final hold complete')))continue;const key=d.date.slice(0,10);if(!byDay.has(key))byDay.set(key,[]);byDay.get(key).push(d)}
 for(let i=0;i<days;i++){
  const t=start+i*DAY,title=asICT(t).slice(0,10),left=x(t),items=byDay.get(title)||[];
  hasEvents=hasEvents||items.length>0;
  const center=left+w/2;
- label(center,cardTop+13,w<110?title.slice(8,10)+'/'+title.slice(5,7):title,w<75?10:13);
- let cy=cardTop+23;
+ label(center,cardTop+13,w<110?dayShort(t):dayCaption(t),w<75?10:13);
+ if(w<110)label(center,cardTop+26,'('+weekday(t)+')',10);
+ let cy=cardTop+(w<110?35:23);
  if(compact){
   if(items.length){
    const rect=node('rect',{x:left+2,y:cy,width:Math.max(1,w-4),height:30,rx:4,fill:'#eff6fc',stroke:'#bdd4e7'});
@@ -270,7 +294,9 @@ for(let i=0;i<days;i++){
    const purple=d.status==='ptt_checkpoint'||d.status==='pack_ready'||d.status.startsWith('linepack'),green=d.status==='chn_checkpoint'||d.status==='mr_threshold'||d.status==='operation_estimate',blue=d.status==='schedule_event'||d.status==='forecast';
    const fill=purple?'#f5eef9':green?'#e7f4eb':blue?'#eff6fc':'#fff6d8',stroke=purple?'#d9bde5':green?'#a4cbb1':blue?'#bed6ec':'#e9d593';
    const maxChars=Math.max(8,Math.floor((w-24)/6.6)),lines=[];
-   for(let word of d.label.split(' ')){while(word.length>maxChars){lines.push(word.slice(0,maxChars));word=word.slice(maxChars)}if(!word)continue;if(!lines.length||lines.at(-1).length+word.length+1>maxChars)lines.push(word);else lines[lines.length-1]+=' '+word}
+   const shortNames={ptt_checkpoint:'PTT residual',chn_checkpoint:'CHN-C21 residual',mr_threshold:'MR > 950 psi (EST.)',pack_ready:'PTT target (EST.)',operation_estimate:'C22 FG Operation (EST.)'};
+   const description=detailed?d.label:(shortNames[d.status]||(d.status==='actual'?'JDA DP1 · measured':d.label.includes('final hold complete')?'Final hold complete (EST.)':'Final hold start (EST.)'));
+   for(let word of description.split(' ')){while(word.length>maxChars){lines.push(word.slice(0,maxChars));word=word.slice(maxChars)}if(!word)continue;if(!lines.length||lines.at(-1).length+word.length+1>maxChars)lines.push(word);else lines[lines.length-1]+=' '+word}
    const head=d.date.slice(11,16),ht=(d.p===null?31:47)+15*lines.length;
    const rect=node('rect',{x:left+4,y:cy,width:w-8,height:ht,rx:5,fill,stroke});
    const tip=document.createElementNS(svg.namespaceURI,'title');tip.textContent=d.date+' ICT · '+d.label;rect.append(tip);
@@ -312,7 +338,7 @@ if(prefixWidth>260)node('text',{x:75,y:laneY+18,fill:'#405c70','font-size':11,'f
 const actual=data.filter(d=>d.status==='actual'&&Number.isFinite(d.p)),forecast=data.filter(d=>d.status==='forecast_trace'&&Number.isFinite(d.p));
 const yellow=actual;
 const originalPlan=data.filter(d=>d.status==='plan_trace');
-lineInRange(originalPlan,{stroke:'#e7822d','stroke-width':5.5,'stroke-dasharray':'8 6'});
+lineInRange(originalPlan,{stroke:'#e7822d','stroke-width':3.5,'stroke-dasharray':'9 6',opacity:.85});
 function rateTag(a,b,color,offset){
  const slope=(b.p-a.p)*HOUR/(b.t-a.t);
  if(!Number.isFinite(slope))return;
@@ -325,12 +351,12 @@ function rateTag(a,b,color,offset){
   annotations.push({ax,ay,w:92,h:22,color,priority:10,prefer:offset<0?'above':'below',lines:[{text:(slope>0?'+':'')+slope.toFixed(2)+' bar/hr',size:11}]});
  }
 }
-for(const [points,color,ink] of [[yellow,'#efb800','#856200'],[forecast,'#2679be','#225e93']]){lineInRange(points,{stroke:color,'stroke-width':4});for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i];if(b.t<=a.t)continue;if(points===yellow)continue;if(b.p===a.p&&i>1&&points[i-2].p===a.p)continue;rateTag(a,b,ink,i%2?-18:23)}}
+for(const [points,color,ink] of [[yellow,'#efb800','#856200'],[forecast,'#2679be','#225e93']]){lineInRange(points,{stroke:color,'stroke-width':4});for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i];if(b.t<=a.t)continue;if(points===yellow||!detailed)continue;if(b.p===a.p&&i>1&&points[i-2].p===a.p)continue;rateTag(a,b,ink,i%2?-18:23)}}
 // Forecast ends at the expected retest completion, not a confirmed sustained pressure.
 const purge=data.filter(d=>d.status==='linepack_point'&&d.p!==null);
 lineInRange(purge,{stroke:'#903eaa','stroke-width':3,'stroke-linejoin':'round'});
 for(const [pts,color,psi,name] of [[revised.pack.pttPoints,'#903eaa',700,'PTT'],[revised.pack.chnPoints,'#318767',650,'CHN-C21']]){
- lineInRange(pts,{stroke:color,'stroke-width':3,'stroke-dasharray':'7 4','stroke-linejoin':'round'});
+ lineInRange(pts,{stroke:color,'stroke-width':psi===700?5:2.8,'stroke-dasharray':psi===700?'9 5':'3 5','stroke-linejoin':'round'});
  const d=pts[0];
  if(visible(d.t)){
   const xx=x(d.t),yy=y(d.p);graphMarkers.push({x:xx,y:yy,r:6});
@@ -350,7 +376,7 @@ for(const reading of visibleData.filter(d=>d.status==='linepack_actual'&&d.p!==n
  const marker=node('circle',{cx:x(reading.t),cy:y(reading.p),r:5,fill:'white',stroke:'#903eaa','stroke-width':2});
  const tip=document.createElementNS(svg.namespaceURI,'title');tip.textContent=reading.date+' ICT · PTT reported '+pressureText(reading.p);marker.append(tip);
 }
-for(const d of visibleData.filter(d=>d.status==='actual'||d.status==='schedule_event')){
+for(const d of visibleData.filter(d=>d.status==='actual'||(d.status==='schedule_event'&&(detailed||d.label.includes('Final Hold')||d.label.includes('final hold complete'))))){
  const isActual=d.status==='actual',color=isActual?'#efb800':'#2679be';
  graphMarkers.push({x:x(d.t),y:y(d.p),r:isActual?5:3.5});
  const marker=node('circle',{cx:x(d.t),cy:y(d.p),r:isActual?5:3.5,fill:isActual?color:'white',stroke:color,'stroke-width':1.5});
@@ -358,7 +384,7 @@ for(const d of visibleData.filter(d=>d.status==='actual'||d.status==='schedule_e
 }
 // Indicate operating target without implying a confirmed time or pressure reduction rate.
 if(visible(revised.end)){
- annotations.push({ax:x(revised.end),ay:y(95),w:235,h:24,color:'#318767',priority:40,prefer:'below',lines:[{text:pressureShort(85)+' target · TBD',size:12,bold:true}]});
+ annotations.push({ax:x(revised.end),ay:y(95),w:196,h:38,color:'#225e93',priority:55,prefer:'below',leader:true,lines:[{text:'Final hold complete (EST.)',size:11,bold:true},{text:pressureShort(95)+' · '+asICT(revised.end).slice(11,16),size:11}]});
 }
 const status=pressureStatus(actual,forecast,Date.now());
 updateStatusCard(status);
@@ -376,7 +402,7 @@ node('line',{x1:66,x2:1396,y1:footY-17,y2:footY-17,stroke:'#cad8e1'});
 node('text',{id:'exportStamp',x:66,y:footY,'text-anchor':'start','font-size':14,fill:'#405c70'},lastExportTime||'Export date/time (ICT): —');
 node('text',{x:1396,y:footY,'text-anchor':'end','font-size':14,fill:'#405c70'},'Efficiency Section, Chana Power Plant');
 svg.dataset.bottom=footY+14;svg.setAttribute('viewBox','0 0 1440 '+svg.dataset.bottom);
-summary.textContent='DP1 '+pressureText(44.01)+' · CHN-C21 MR >950 psi (65.50 bar) estimate: '+(revised.pack.mrCross===null?'TBD':asICT(revised.pack.mrCross).replace('T',' '))+' ICT · pressure only'}
+summary.textContent='DP1 '+pressureText(44.01)+' · CHN-C21 MR >950 psi (65.50 bar) estimate: '+(revised.pack.mrCross===null?'TBD':milestoneStamp(revised.pack.mrCross))+' · pressure only'}
 renderSchedule();draw(snapshot);
 setInterval(()=>{const today=midnightICT(Date.now());if(today!==lastToday){lastToday=today;if(followToday)anchor=today}try{draw(currentRows)}catch(e){console.warn('Current status refresh failed',e)}},60000);
 exportPng.onclick=async function(){const btn=this;btn.disabled=true;try{
