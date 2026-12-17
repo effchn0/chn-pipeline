@@ -293,7 +293,7 @@ for(const [from,to,name,fill] of schedule.filter(r=>r[3]!==null).map(r=>[atHour(
  if(width>name.length*6.4)label(left+width/2,482,name,12);else if(width>24&&!name.includes('Hold'))label(left+width/2,482,name==='Final Ramp-up'?'R8':name.replace('Ramp-up ','R'),11);
 }
 const excluded=new Set(['linepack_point','plan_trace','forecast_trace','jda_trace_sample']);
-const w=1330/days,cardTop=642,compact=w<110;
+const w=1330/days,cardTop=726,compact=w<110;
 let rowBottom=cardTop+30,hasEvents=false;
 const byDay=new Map();
 for(const d of visibleData){if(excluded.has(d.status))continue;const key=d.date.slice(0,10);if(!byDay.has(key))byDay.set(key,[]);byDay.get(key).push(d)}
@@ -337,22 +337,32 @@ svg.dataset.bottom=Math.max(rowBottom+(compact?36:12),cardTop+66);
 svg.setAttribute('viewBox','0 0 1440 '+svg.dataset.bottom);
 for(let p=0;p<=100;p+=20){node('line',{x1:66,x2:1396,y1:y(p),y2:y(p),stroke:'#d4e1e9'});label(40,y(p)+4,p);label(1420,y(p)+4,Math.round(p/0.0689475729).toLocaleString('en-US'),12)}
 label(40,52,'barG',13);label(1420,52,'psig',13);
-// Four lanes: two scenarios with explicit S/U and FCO times, sharing the pressure time axis.
-for(let i=0;i<revised.unitPlan.length;i++){
- const u=revised.unitPlan[i],top=501+i*33;
- const title='CASE '+u.case+' · '+u.unit+' '+u.action;
- node('rect',{x:66,y:top,width:1330,height:28,rx:4,fill:'#f6f8fa',stroke:'#d2dfe8'});
- if(u.time===null){node('text',{x:76,y:top+18,fill:'#526a7e','font-size':12,'font-weight':700},title+' · TBD');continue;}
- const t=u.time,markerX=x(t),inView=t>=start&&t<end;
- const left=x(Math.max(start,Math.min(t,end))),width=1396-left;
- if(t<end&&width>0){
-  const rect=node('rect',{x:left,y:top,width,height:28,rx:4,fill:u.fill,stroke:u.color,'stroke-dasharray':'6 3'});
-  const tip=document.createElementNS(svg.namespaceURI,'title');tip.textContent=title+' · '+milestoneStamp(t)+' · '+u.name+' · conditional; not confirmed';rect.append(tip);
-  if(width>365)node('text',{x:left+8,y:top+18,fill:u.color,'font-size':12,'font-weight':700},title+' · '+milestoneStamp(t));
-  else if(width>90)label(left+width/2,top+18,asICT(t).slice(11,16)+' EST.',11).setAttribute('fill',u.color);
+// Scenario headings and lane labels are unconditional, independent of bar width.
+// Text occupies its own row above each time bar; pressure plot and cards stay clear.
+for(const c of revised.scenarios){
+ const groupTop=500+(c.id-1)*108;
+ node('rect',{x:66,y:groupTop,width:1330,height:23,rx:4,fill:c.fill,stroke:c.color});
+ node('text',{x:77,y:groupTop+16,fill:c.color,'font-size':14,'font-weight':700},'Case '+c.id+' — '+c.name);
+ const units=revised.unitPlan.filter(u=>u.case===c.id);
+ for(let i=0;i<units.length;i++){
+  const u=units[i],top=groupTop+26+i*38;
+  const title='Case '+u.case+' · '+u.unit+' '+u.action;
+  node('text',{x:76,y:top+12,fill:u.color,'font-size':12,'font-weight':700},title);
+  node('text',{x:1387,y:top+12,'text-anchor':'end',fill:u.color,'font-size':12,'font-weight':700},milestoneStamp(u.time)+' (EST.)');
+  node('rect',{x:66,y:top+17,width:1330,height:16,rx:4,fill:'#f5f8fa',stroke:'#d2dfe8'});
+  if(u.time===null)continue;
+  const t=u.time,markerX=x(t),inView=t>=start&&t<end;
+  const left=x(Math.max(start,Math.min(t,end))),width=1396-left;
+  if(t<end&&width>0){
+   const rect=node('rect',{x:left,y:top+17,width,height:16,rx:4,fill:u.fill,stroke:u.color,'stroke-dasharray':'6 3'});
+   const tip=document.createElementNS(svg.namespaceURI,'title');tip.textContent=title+' · '+milestoneStamp(t)+' · '+u.name+' · conditional; not confirmed';rect.append(tip);
+  }
+  if(inView){
+   node('line',{x1:markerX,x2:markerX,y1:top+16,y2:top+34,stroke:u.color,'stroke-width':2});
+   node('circle',{cx:markerX,cy:top+25,r:3.5,fill:u.color});
+   // Mark the event on the same time axis without drawing through other lane labels.
+  }
  }
- if(left-66>270)node('text',{x:76,y:top+18,fill:u.color,'font-size':12,'font-weight':700},title);
- if(inView){node('line',{x1:markerX,x2:markerX,y1:430,y2:top,stroke:u.color,'stroke-width':1,'stroke-dasharray':'4 5',opacity:.45});node('circle',{cx:markerX,cy:top+14,r:4,fill:u.color});}
 }
 const actual=data.filter(d=>d.status==='actual'&&Number.isFinite(d.p)),forecast=data.filter(d=>d.status==='forecast_trace'&&Number.isFinite(d.p));
 const yellow=actual;
@@ -411,6 +421,18 @@ if(visible(revised.normalEstimate)){
  const mark=node('circle',{cx:xx,cy:yy,r:4,fill:'white',stroke:'#2679be','stroke-width':2});
  const tip=document.createElementNS(svg.namespaceURI,'title');tip.textContent='85 bar target · illustrative timing '+milestoneStamp(revised.normalEstimate)+' · reduction duration not confirmed';mark.append(tip);
  annotations.push({ax:xx,ay:yy,w:205,h:38,color:'#225e93',priority:50,prefer:'below',leader:true,lines:[{text:'85 bar target (scenario)',size:11,bold:true},{text:pressureShort(85)+' · '+asICT(revised.normalEstimate).slice(11,16),size:11}]});
+}
+// Case 2 milestone labels on the pressure plot itself, independent of lane width.
+for(const u of revised.unitPlan.filter(u=>u.case===2)){
+ if(u.time===null||!visible(u.time))continue;
+ const t=u.time,points=[...forecast,...revised.postHold].sort((a,b)=>a.t-b.t);
+ let p=null;
+ for(let k=1;k<points.length;k++){const a=points[k-1],b=points[k];if(t>=a.t&&t<=b.t){p=a.t===b.t?b.p:a.p+(b.p-a.p)*(t-a.t)/(b.t-a.t);break}}
+ if(!Number.isFinite(p))continue;
+ const xx=x(t),yy=y(p);graphMarkers.push({x:xx,y:yy,r:5});
+ const m=node('circle',{cx:xx,cy:yy,r:4.5,fill:'white',stroke:u.color,'stroke-width':2});
+ const tip=document.createElementNS(svg.namespaceURI,'title');tip.textContent='Case 2 · '+u.unit+' '+u.action+' · '+milestoneStamp(t)+' · illustrative scenario';m.append(tip);
+ annotations.push({ax:xx,ay:yy,w:184,h:38,color:u.color,priority:85,prefer:'below',leader:true,lines:[{text:'Case 2 · '+(u.unit==='CHN-C21'?'C21 S/U FG':'C22 FCO'),size:12,bold:true},{text:milestoneStamp(t)+' EST.',size:11}]});
 }
 const status=pressureStatus(actual,forecast,Date.now());
 updateStatusCard(status);
