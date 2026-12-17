@@ -134,8 +134,62 @@ function clipped(points){
  }
  return out;
 }
+const graphSegments=[],graphMarkers=[],annotations=[];
+function segmentHitsRect(seg,r,pad=8){
+ const l=r.x-pad,t=r.y-pad,rr=r.x+r.w+pad,b=r.y+r.h+pad;
+ let lo=0,hi=1;
+ for(const [v,d,min,max] of [[seg[0],seg[2]-seg[0],l,rr],[seg[1],seg[3]-seg[1],t,b]]){
+  if(Math.abs(d)<1e-9){if(v<min||v>max)return false;continue}
+  let u=(min-v)/d,w=(max-v)/d;if(u>w){const tmp=u;u=w;w=tmp}
+  lo=Math.max(lo,u);hi=Math.min(hi,w);if(lo>hi)return false;
+ }
+ return true;
+}
+function placeLabel(item,segments,markers,occupied){
+ const {ax,ay,w,h}=item,L=72,R=1390,T=60,B=424;
+ const candidates=[],seen=new Set();
+ const add=(xx,yy)=>{
+  xx=Math.round(Math.min(R-w,Math.max(L,xx)));yy=Math.round(Math.min(B-h,Math.max(T,yy)));
+  const key=xx+','+yy;if(seen.has(key))return;seen.add(key);
+  const dx=Math.max(xx-ax,0,ax-(xx+w)),dy=Math.max(yy-ay,0,ay-(yy+h));
+  const score=Math.hypot(dx,dy)+.08*Math.abs(xx+w/2-ax)+(item.prefer==='above'&&yy+h>ay?7:item.prefer==='below'&&yy<ay?7:0);
+  candidates.push({x:xx,y:yy,w,h,score});
+ };
+ for(const gap of [12,20,32,48,72,100,145,200,270]){
+  for(const offset of [0,-w/2,w/2,-w,w]){
+   add(ax-w/2+offset,ay-h-gap);add(ax-w/2+offset,ay+gap);
+  }
+  for(const offset of [0,-h/2,h/2,-h,h]){
+   add(ax+gap,ay-h/2+offset);add(ax-w-gap,ay-h/2+offset);
+  }
+ }
+ // Global fallback only if necessary; do not cover lines even on dense monthly views.
+ for(let yy=T;yy<=B-h;yy+=14)for(let xx=L;xx<=R-w;xx+=20)add(xx,yy);
+ candidates.sort((a,b)=>a.score-b.score);
+ return candidates.find(r=>!segments.some(v=>segmentHitsRect(v,r,8))
+  &&!markers.some(m=>m.x>=r.x-m.r-7&&m.x<=r.x+r.w+m.r+7&&m.y>=r.y-m.r-7&&m.y<=r.y+r.h+m.r+7)
+  &&!occupied.some(q=>r.x<q.x+q.w+8&&r.x+r.w+8>q.x&&r.y<q.y+q.h+8&&r.y+r.h+8>q.y))||null;
+}
 function lineInRange(points,attrs){
- const pts=clipped(points);if(pts.length>1)node('polyline',{points:pts.map(d=>x(d.t)+','+y(d.p)).join(' '),fill:'none',...attrs});
+ const pts=clipped(points);
+ for(let i=1;i<pts.length;i++)graphSegments.push([x(pts[i-1].t),y(pts[i-1].p),x(pts[i].t),y(pts[i].p)]);
+ if(pts.length>1)node('polyline',{points:pts.map(d=>x(d.t)+','+y(d.p)).join(' '),fill:'none',...attrs});
+}
+function renderAnnotations(){
+ const occupied=[];
+ for(const item of annotations.sort((a,b)=>b.priority-a.priority)){
+  const r=placeLabel(item,graphSegments,graphMarkers,occupied);
+  if(!r)continue; // Full information remains in event cards, schedule and status header.
+  // A callout line clarifies which checkpoint the displaced label belongs to.
+  if(item.leader){
+   const ex=Math.max(r.x,Math.min(r.x+r.w,item.ax)),ey=Math.max(r.y,Math.min(r.y+r.h,item.ay));
+   node('line',{x1:item.ax,y1:item.ay,x2:ex,y2:ey,stroke:item.color,'stroke-width':1,opacity:.6});
+  }
+  const box=node('rect',{x:r.x,y:r.y,width:r.w,height:r.h,rx:5,fill:'white',stroke:item.color,'stroke-width':1});
+  const tip=document.createElementNS(svg.namespaceURI,'title');tip.textContent=item.lines.map(v=>v.text).join(' · ');box.append(tip);
+  item.lines.forEach((v,i)=>node('text',{x:r.x+r.w/2,y:r.y+(item.lines.length===1?r.h/2+4:15+i*17),'text-anchor':'middle',fill:item.color,'font-size':v.size||11,'font-weight':v.bold?700:500},v.text));
+  occupied.push(r);
+ }
 }
 const label=(xx,yy,t,size=13)=>node('text',{x:xx,y:yy,'font-size':size,fill:'#254761','text-anchor':'middle'},t);
 // Keep the entire long-term profile visible; wrap event cards into readable rows below it.
@@ -185,45 +239,48 @@ const actual=data.filter(d=>d.status==='actual'&&Number.isFinite(d.p)),forecast=
 const yellow=actual;
 const originalPlan=data.filter(d=>d.status==='plan_trace');
 lineInRange(originalPlan,{stroke:'#e7822d','stroke-width':5.5,'stroke-dasharray':'8 6'});
-function rateTag(a,b,color,offset){const slope=(b.p-a.p)*3600000/(b.t-a.t);if(!Number.isFinite(slope))return;const lo=Math.max(a.t,start),hi=Math.min(b.t,end);if(hi<=lo||x(hi)-x(lo)<75)return;const mid=(lo+hi)/2,xx=x(mid),yy=y(a.p+(b.p-a.p)*(mid-a.t)/(b.t-a.t))+offset;if(slope===0){
- const stamp=new Date(a.t+7*3600000).toISOString();
- const text=stamp.slice(8,10)+'/'+stamp.slice(5,7)+'/'+stamp.slice(0,4)+' '+stamp.slice(11,16);
- const cy=offset<0?yy-8:yy+8;
- node('rect',{x:xx-55,y:cy-17,width:110,height:34,rx:5,fill:'white',stroke:color,'stroke-width':0.8});
- label(xx,cy-3,a.p+' barG',12).setAttribute('fill',color);
- label(xx,cy+11,text,11).setAttribute('fill',color);
- return;
-}const tag=slope.toFixed(color==='#225e93'&&slope<0?3:2);node('rect',{x:xx-36,y:yy-12,width:72,height:18,rx:5,fill:'white',stroke:color,'stroke-width':0.8});label(xx,yy+1,tag+' bar/hr',11).setAttribute('fill',color)}
+function rateTag(a,b,color,offset){
+ const slope=(b.p-a.p)*HOUR/(b.t-a.t);
+ if(!Number.isFinite(slope))return;
+ const lo=Math.max(a.t,start),hi=Math.min(b.t,end);
+ if(hi<=lo||x(hi)-x(lo)<35)return;
+ const mid=(lo+hi)/2,ax=x(mid),ay=y(a.p+(b.p-a.p)*(mid-a.t)/(b.t-a.t));
+ if(Math.abs(slope)<.0001){
+  annotations.push({ax,ay,w:112,h:38,color,priority:15,prefer:offset<0?'above':'below',lines:[{text:a.p.toFixed(1)+' barG',size:12,bold:true},{text:asICT(a.t).slice(8,10)+'/'+asICT(a.t).slice(5,7)+' '+asICT(a.t).slice(11,16),size:11}]});
+ }else{
+  annotations.push({ax,ay,w:92,h:22,color,priority:10,prefer:offset<0?'above':'below',lines:[{text:(slope>0?'+':'')+slope.toFixed(2)+' bar/hr',size:11}]});
+ }
+}
 for(const [points,color,ink] of [[yellow,'#efb800','#856200'],[forecast,'#2679be','#225e93']]){lineInRange(points,{stroke:color,'stroke-width':4});for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i];if(b.t<=a.t)continue;if(points===yellow)continue;if(b.p===a.p&&i>1&&points[i-2].p===a.p)continue;rateTag(a,b,ink,i%2?-18:23)}}
 // Forecast ends at the expected retest completion, not a confirmed sustained pressure.
 const purge=data.filter(d=>d.status==='linepack_point'&&d.p!==null);
 lineInRange(purge,{stroke:'#903eaa','stroke-width':3,'stroke-linejoin':'round'});
 for(const reading of visibleData.filter(d=>d.status==='linepack_actual'&&d.p!==null)){
+ graphMarkers.push({x:x(reading.t),y:y(reading.p),r:5});
  const marker=node('circle',{cx:x(reading.t),cy:y(reading.p),r:5,fill:'white',stroke:'#903eaa','stroke-width':2});
  const tip=document.createElementNS(svg.namespaceURI,'title');tip.textContent=reading.date+' ICT · PTT reported '+reading.p+' barG';marker.append(tip);
 }
 for(const d of visibleData.filter(d=>d.status==='actual'||d.status==='schedule_event')){
  const isActual=d.status==='actual',color=isActual?'#efb800':'#2679be';
+ graphMarkers.push({x:x(d.t),y:y(d.p),r:isActual?5:3.5});
  const marker=node('circle',{cx:x(d.t),cy:y(d.p),r:isActual?5:3.5,fill:isActual?color:'white',stroke:color,'stroke-width':1.5});
  const tip=document.createElementNS(svg.namespaceURI,'title');tip.textContent=d.date+' ICT'+(isActual?' (measured)':' (estimated)')+' · '+d.p.toFixed(2)+' barG · '+d.label;marker.append(tip);
 }
 // Indicate operating target without implying a confirmed time or pressure reduction rate.
 if(visible(revised.end)){
- node('text',{x:Math.min(x(revised.end)+9,1180),y:y(85)+20,fill:'#318767','font-size':12,'font-weight':700},'85 barG target · time TBD');
+ annotations.push({ax:x(revised.end),ay:y(95),w:172,h:24,color:'#318767',priority:40,prefer:'below',lines:[{text:'85 barG target · time TBD',size:12,bold:true}]});
 }
 const status=pressureStatus(actual,forecast,Date.now());
 updateStatusCard(status);
 if(status.kind!=='unavailable'&&visible(status.t)){
  const color=status.kind==='actual'?'#a77900':'#2679be',xx=x(status.t),yy=y(status.p);
+ graphMarkers.push({x:xx,y:yy,r:10});graphSegments.push([xx,55,xx,430]);
  node('line',{x1:xx,x2:xx,y1:55,y2:430,stroke:color,'stroke-width':1.5,'stroke-dasharray':'5 5',opacity:.7});
  node('circle',{cx:xx,cy:yy,r:9,fill:'white',stroke:color,'stroke-width':3});
  node('circle',{cx:xx,cy:yy,r:4.5,fill:color});
- const boxW=162,boxH=45,boxX=Math.min(1390-boxW,Math.max(72,xx+13)),boxY=Math.max(60,Math.min(430-boxH,yy-59));
- node('rect',{x:boxX,y:boxY,width:boxW,height:boxH,rx:6,fill:'white',stroke:color,'stroke-width':1.3});
- const title=node('text',{x:boxX+8,y:boxY+16,fill:color,'font-size':11,'font-weight':700},status.kind==='actual'?'CURRENT · ACTUAL':'NOW · FORECAST (EST.)');
- node('text',{x:boxX+8,y:boxY+34,fill:color,'font-size':14,'font-weight':700},status.p.toFixed(2)+' barG · '+statusStamp(status.t).slice(11,16));
- const tip=document.createElementNS(svg.namespaceURI,'title');tip.textContent=statusStamp(status.t)+' · '+status.p.toFixed(2)+' barG · '+(status.kind==='actual'?'Measured checkpoint':'Forecast estimate, not measured');title.append(tip);
+ annotations.push({ax:xx,ay:yy,w:184,h:44,color,priority:100,prefer:'above',leader:true,lines:[{text:status.kind==='actual'?'CURRENT · ACTUAL':'NOW · FORECAST (EST.)',size:11,bold:true},{text:status.p.toFixed(2)+' barG · '+statusStamp(status.t).slice(11,16),size:14,bold:true}]});
 }
+renderAnnotations();
 const footY=Number(svg.dataset.bottom)+22;
 node('line',{x1:66,x2:1396,y1:footY-17,y2:footY-17,stroke:'#cad8e1'});
 node('text',{id:'exportStamp',x:66,y:footY,'text-anchor':'start','font-size':14,fill:'#405c70'},lastExportTime||'Export date/time (ICT): —');
