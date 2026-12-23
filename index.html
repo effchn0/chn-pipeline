@@ -266,7 +266,16 @@ for(let i=0;i<days;i++){
   else if(weekend)head.setAttribute('fill','#a65a49');
  }
  if(t===today)label(cx,49,'TODAY',10).setAttribute('fill','#9c6b00');
- for(let h=0;h<24;h+=6){let xx=x(t+h*HOUR);if(h===0||detailed||h===12)node('line',{x1:xx,x2:xx,y1:55,y2:430,stroke:h?'#e9eff3':'#aebfca','stroke-width':h?0.7:1.2});if(days<=9&&(detailed||h===0||h===12))label(xx,455,String(h).padStart(2,'0')+':00',12)}
+ // Hourly grid and labels for short ranges; rotate labels so 72 hours fit without overlap.
+ const hourly=days<=3,step=hourly?1:6;
+ for(let h=0;h<24;h+=step){
+  const xx=x(t+h*HOUR),major=h%6===0;
+  if(hourly||h===0||detailed||h===12)node('line',{x1:xx,x2:xx,y1:55,y2:430,stroke:h===0?'#aebfca':major?'#d5e0e8':'#edf2f6','stroke-width':h===0?1.2:major?.85:.5});
+  if(hourly){
+   const tick=node('text',{x:xx,y:435,transform:'rotate(-90 '+xx+' 435)','text-anchor':'end','font-size':10,'font-weight':major?700:400,fill:major?'#254761':'#62798a'},String(h).padStart(2,'0')+':00');
+  }else if(days<=9&&(detailed||h===0||h===12))label(xx,455,String(h).padStart(2,'0')+':00',12);
+ }
+
 
 }
 const lo=Math.max(cycleStart,start),hi=Math.min(cycleTarget,end);
