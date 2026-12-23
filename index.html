@@ -295,7 +295,7 @@ const lo=Math.max(cycleStart,start),hi=Math.min(cycleTarget,end);
 if(hi>lo){const left=x(lo),width=x(hi)-left;node('rect',{x:left,y:465,width,height:25,rx:4,fill:'#dbeaf8',stroke:'#6688a3'});if(width>160)label(left+width/2,482,'Pressurization + holding · 16h',12);}
 for(const c of checks){if(!visible(c.t))continue;const xx=x(c.t);node('line',{x1:xx,x2:xx,y1:465,y2:490,stroke:'#a66a19','stroke-width':2});if(days<=7)label(xx,502,'B'+c.n,10)}
 const excluded=new Set(['linepack_point','plan_trace','forecast_trace','jda_trace_sample']);
-const w=1330/days,cardTop=695,compact=w<110;
+const w=1330/days,cardTop=718,compact=w<110;
 let rowBottom=cardTop+30,hasEvents=false;
 const byDay=new Map();
 for(const d of visibleData){if(excluded.has(d.status))continue;const key=d.date.slice(0,10);if(!byDay.has(key))byDay.set(key,[]);byDay.get(key).push(d)}
@@ -350,22 +350,30 @@ const lanes=[
  {name:'CHN-C11',segments:[{a:times.c12Base,b:times.c11Start,label:'Wait 1h',fill:'#eceff2',color:'#526a7e'},{a:times.c11Start,b:times.full,label:'S/U FG · 4h',fill:'#dbeaf8',color:'#2679be'},{a:times.full,b:end,label:'Baseload · Full Block',fill:'#b7dfc9',color:'#18543f'}]},
  {name:'CHN-C1 block mode',segments:[{a:times.c12Base,b:times.full,label:'Half Block · C12 baseload',fill:'#def1e5',color:'#237a53'},{a:times.full,b:end,label:'Full Block · Baseload',fill:'#b7dfc9',color:'#18543f'}]}
 ];
+// Fixed row tags sit in the left gutter, preserving the shared time scale.
 for(let i=0;i<lanes.length;i++){
- const lane=lanes[i],top=laneTop+26+i*36;
- if(!lane.name.startsWith('CHN-C'))node('text',{x:76,y:top+12,fill:'#254761','font-size':12,'font-weight':700},lane.name);
- node('rect',{x:66,y:top+16,width:1330,height:17,rx:3,fill:'#f5f8fa',stroke:'#d2dfe8'});
+ const lane=lanes[i],top=laneTop+29+i*43,barY=top,barH=34;
+ const tag=lane.name==='CHANA MR · gas acceptance'?'MR':lane.name==='CHN-C1 block mode'?'CHN-C1':lane.name;
+ const tagRect=node('rect',{x:3,y:barY,width:59,height:barH,rx:4,fill:'#e7eef4',stroke:'#adc0ce'});
+ const tagTip=document.createElementNS(svg.namespaceURI,'title');tagTip.textContent=lane.name;tagRect.append(tagTip);
+ const tagText=label(32.5,barY+21,tag,10);tagText.setAttribute('font-weight','700');tagText.setAttribute('fill','#193d58');
+ node('rect',{x:66,y:barY,width:1330,height:barH,rx:3,fill:'#f5f8fa',stroke:'#d2dfe8'});
  for(const seg of lane.segments){
   const lo=Math.max(start,seg.a),hi=Math.min(end,seg.b);if(hi<=lo)continue;
-  const left=x(lo),width=x(hi)-left;
-  const rect=node('rect',{x:left,y:top+16,width,height:17,rx:2,fill:seg.fill,stroke:seg.color,'stroke-dasharray':'4 2'});
-  const tip=document.createElementNS(svg.namespaceURI,'title');tip.textContent=lane.name+' · '+seg.label+' · '+milestoneStamp(seg.a)+' · conditional';rect.append(tip);
+  const left=x(lo),width=x(hi)-left,cx=left+width/2;
+  const rect=node('rect',{x:left,y:barY,width,height:barH,rx:3,fill:seg.fill,stroke:seg.color,'stroke-dasharray':'4 2'});
+  const tip=document.createElementNS(svg.namespaceURI,'title');tip.textContent=lane.name+' · '+seg.label+' · Start '+milestoneStamp(seg.a)+' · conditional';rect.append(tip);
   const unit=lane.name.startsWith('CHN-C')?lane.name.split(' ')[0]:'';
   const full=(unit?unit+' · ':'')+seg.label;
-  const short=(unit?unit+' · ':'')+(seg.label.includes('Review')?'1h':seg.label.includes('Wait')?'1h':seg.label.includes('S/U')?'S/U':seg.label.includes('Half')?'Half BL':seg.label.includes('Full')?'Full BL':'BL');
-  const compact=unit||short;
-  const chosen=[full,short,compact].find(v=>width>=v.length*5.4+8);
-  if(chosen){const n=label(left+width/2,top+28,chosen,11);n.setAttribute('fill',seg.color);n.setAttribute('font-weight','700');}
-  else if(width>=22){const n=label(left+width/2,top+28,unit?unit.replace('CHN-',''):short,9);n.setAttribute('fill',seg.color);n.setAttribute('font-weight','700');}
+  const short=seg.label.includes('Review')?'Review 1h':seg.label.includes('Wait')?'Wait 1h':seg.label.includes('S/U')?'S/U FG · '+Math.round((seg.b-seg.a)/HOUR)+'h':seg.label.includes('Half')?'Half Block':seg.label.includes('Full')?'Full Block':'Baseload';
+  const clock=asICT(seg.a).slice(11,16);
+  const title=[full,seg.label,short,unit].find(v=>v&&width>=v.length*5.8+8);
+  if(width>=40){
+   if(title){const n=label(cx,barY+13,title,10.5);n.setAttribute('fill',seg.color);n.setAttribute('font-weight','700');}
+   const n=label(cx,barY+(title?27:21),clock,11);n.setAttribute('fill',seg.color);n.setAttribute('font-weight','700');
+  }else if(width>=12){
+   node('text',{x:cx,y:barY+barH/2,transform:'rotate(-90 '+cx+' '+(barY+barH/2)+')','text-anchor':'middle','dominant-baseline':'central','font-size':9,'font-weight':700,fill:seg.color},clock);
+  }
  }
 }
 const actual=data.filter(d=>d.status==='actual'&&Number.isFinite(d.p)),forecast=data.filter(d=>d.status==='forecast_trace'&&Number.isFinite(d.p));
