@@ -268,30 +268,59 @@ function segmentHitsRect(seg,r,pad=8){
  }
  return true;
 }
-function placeLabel(item,segments,markers,occupied){
+// Reject intersecting or nearly touching segments. A tiny common anchor is allowed only
+// for the leader's own graph point; all other crossings are excluded.
+function segmentDistance(a,b){
+ const pointDist=(px,py,s)=>{const dx=s[2]-s[0],dy=s[3]-s[1],q=dx*dx+dy*dy;const t=q?Math.max(0,Math.min(1,((px-s[0])*dx+(py-s[1])*dy)/q)):0;return Math.hypot(px-s[0]-t*dx,py-s[1]-t*dy)};
+ const cross=(ax,ay,bx,by,cx,cy)=>(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);
+ const c1=cross(...a,b[0],b[1]),c2=cross(...a,b[2],b[3]),c3=cross(...b,a[0],a[1]),c4=cross(...b,a[2],a[3]);
+ if(c1*c2<0&&c3*c4<0)return 0;
+ return Math.min(pointDist(a[0],a[1],b),pointDist(a[2],a[3],b),pointDist(b[0],b[1],a),pointDist(b[2],b[3],a));
+}
+function leaderFor(item,r){
+ const {ax,ay}=item;
+ const ex=Math.max(r.x,Math.min(r.x+r.w,ax)),ey=Math.max(r.y,Math.min(r.y+r.h,ay));
+ return [ax,ay,ex,ey];
+}
+function trimLeader(s,px=10){
+ const d=Math.hypot(s[2]-s[0],s[3]-s[1]),k=d?Math.min(px/d,.9):0;
+ return [s[0]+k*(s[2]-s[0]),s[1]+k*(s[3]-s[1]),s[2],s[3]];
+}
+function placeLabel(item,segments,markers,occupied,leaders){
  const {ax,ay,w,h}=item,L=72,R=1390,T=60,B=424;
  const candidates=[],seen=new Set();
  const add=(xx,yy)=>{
   xx=Math.round(Math.min(R-w,Math.max(L,xx)));yy=Math.round(Math.min(B-h,Math.max(T,yy)));
   const key=xx+','+yy;if(seen.has(key))return;seen.add(key);
-  const dx=Math.max(xx-ax,0,ax-(xx+w)),dy=Math.max(yy-ay,0,ay-(yy+h));
-  const score=Math.hypot(dx,dy)+.08*Math.abs(xx+w/2-ax)+(item.prefer==='above'&&yy+h>ay?7:item.prefer==='below'&&yy<ay?7:0);
+  const dx=Math.max(xx-ax,0,ax-(xx+w)),dy=Math.max(yy-ay,0,ay-(yy+h)),dist=Math.hypot(dx,dy);
+  if(dist>100||dist<8)return; // Never stretch a leader across the chart.
+  const score=dist+.12*Math.abs(xx+w/2-ax)+(item.prefer==='above'&&yy+h>ay?13:item.prefer==='below'&&yy<ay?13:0);
   candidates.push({x:xx,y:yy,w,h,score});
  };
- for(const gap of [12,20,32,48,72,100,145,200,270]){
-  for(const offset of [0,-w/2,w/2,-w,w]){
+ for(const gap of [12,20,32,48,64,82,100]){
+  for(const offset of [0,-w/4,w/4,-w/2,w/2,-w,w]){
    add(ax-w/2+offset,ay-h-gap);add(ax-w/2+offset,ay+gap);
   }
   for(const offset of [0,-h/2,h/2,-h,h]){
    add(ax+gap,ay-h/2+offset);add(ax-w-gap,ay-h/2+offset);
   }
  }
- // Global fallback only if necessary; do not cover lines even on dense monthly views.
- for(let yy=T;yy<=B-h;yy+=14)for(let xx=L;xx<=R-w;xx+=20)add(xx,yy);
  candidates.sort((a,b)=>a.score-b.score);
- return candidates.find(r=>!segments.some(v=>segmentHitsRect(v,r,8))
-  &&!markers.some(m=>m.x>=r.x-m.r-7&&m.x<=r.x+r.w+m.r+7&&m.y>=r.y-m.r-7&&m.y<=r.y+r.h+m.r+7)
-  &&!occupied.some(q=>r.x<q.x+q.w+8&&r.x+r.w+8>q.x&&r.y<q.y+q.h+8&&r.y+r.h+8>q.y))||null;
+ for(const r of candidates){
+  if(segments.some(v=>segmentHitsRect(v,r,8)))continue;
+  if(markers.some(m=>m.x>=r.x-m.r-7&&m.x<=r.x+r.w+m.r+7&&m.y>=r.y-m.r-7&&m.y<=r.y+r.h+m.r+7))continue;
+  if(occupied.some(q=>r.x<q.x+q.w+9&&r.x+r.w+9>q.x&&r.y<q.y+q.h+9&&r.y+r.h+9>q.y))continue;
+  if(leaders.some(v=>segmentHitsRect(v,r,6)))continue;
+  const line=leaderFor(item,r),tail=trimLeader(line);
+  if(item.leader){
+   if(occupied.some(q=>segmentHitsRect(line,q,6)))continue;
+   if(leaders.some(v=>segmentDistance(v,line)<5))continue;
+   if(segments.some(v=>segmentDistance(v,tail)<3))continue;
+   if(markers.some(m=>Math.hypot(m.x-ax,m.y-ay)>10&&segmentHitsRect(tail,{x:m.x-m.r,y:m.y-m.r,w:2*m.r,h:2*m.r},3)))continue;
+  }
+  return {...r,line};
+ }
+ return null;
 }
 function lineInRange(points,attrs){
  const pts=clipped(points);
@@ -299,24 +328,43 @@ function lineInRange(points,attrs){
  if(pts.length>1)node('polyline',{points:pts.map(d=>x(d.t)+','+y(d.p)).join(' '),fill:'none',...attrs});
 }
 function renderAnnotations(){
- const occupied=[];
+ const occupied=[],leaders=[],fallback=[];
  for(const item of annotations.filter(a=>detailed||a.priority>=45).sort((a,b)=>b.priority-a.priority)){
-  // Size the box from the enlarged text before collision avoidance.
   item.lines=item.lines.map(v=>({...v,size:Math.max(v.bold?17:15,(v.size||11)*1.4)}));
   item.w=Math.max(item.w,Math.ceil(Math.max(...item.lines.map(v=>textWidth(v.text,v.size,v.bold)))+26));
   item.h=Math.max(item.h,Math.ceil(item.lines.reduce((n,v)=>n+v.size+6,0)+12));
-  const r=placeLabel(item,graphSegments,graphMarkers,occupied);
-  if(!r)continue; // Full information remains in event cards, schedule and status header.
-  // A callout line clarifies which checkpoint the displaced label belongs to.
+  // Plan timestamps belong in the separate milestone strip: close vertical
+  // references (e.g. 06:30 vs 06:33) should never compete with pressure callouts.
+  const planNote=item.lines[0].text.includes('ORIGINAL PLAN')||item.lines[0].text.includes('REVISED GAS TARGET');
+  const r=planNote?null:placeLabel(item,graphSegments,graphMarkers,occupied,leaders);
+  if(!r){if(item.priority>=45)fallback.push(item);continue;}
   if(item.leader){
-   const ex=Math.max(r.x,Math.min(r.x+r.w,item.ax)),ey=Math.max(r.y,Math.min(r.y+r.h,item.ay));
-   node('line',{x1:item.ax,y1:item.ay,x2:ex,y2:ey,stroke:item.color,'stroke-width':1,opacity:.6});
+   const [x1,y1,x2,y2]=r.line;
+   node('line',{x1,y1,x2,y2,stroke:item.color,'stroke-width':1.5,opacity:.9,'stroke-linecap':'round'});
+   leaders.push(r.line);
   }
-  const box=node('rect',{x:r.x,y:r.y,width:r.w,height:r.h,rx:7,fill:'white',stroke:item.color,'stroke-width':1.4});
+  const box=node('rect',{x:r.x,y:r.y,width:r.w,height:r.h,rx:6,fill:'white',stroke:item.color,'stroke-width':1.4});
   const tip=document.createElementNS(svg.namespaceURI,'title');tip.textContent=item.lines.map(v=>v.text).join(' · ');box.append(tip);
   let ty=r.y+(r.h-item.lines.reduce((n,v)=>n+v.size+6,0))/2;
   item.lines.forEach(v=>{ty+=v.size;node('text',{x:r.x+13,y:ty,'text-anchor':'start',fill:item.color,'font-size':v.size,'font-weight':v.bold?700:500},v.text);ty+=6});
   occupied.push(r);
+ }
+ // No misleading long leader: dense milestones stay visible in a compact
+ // chronological strip immediately beneath the plot, with their exact time.
+ if(fallback.length){
+  fallback.sort((a,b)=>a.ax-b.ax||b.priority-a.priority);
+  const cols=4,gap=10,cw=(1330-(cols-1)*gap)/cols,rh=82,stripTop=485,shift=31+Math.ceil(fallback.length/cols)*rh+12;
+  for(const el of belowPlotNodes){const prev=el.getAttribute('transform')||'';el.setAttribute('transform','translate(0 '+shift+') '+prev);}
+  svg.dataset.bottom=Number(svg.dataset.bottom)+shift;
+  node('rect',{x:66,y:stripTop,width:1330,height:shift-9,rx:5,fill:'#f6f8fa',stroke:'#d5e1e9'});
+  node('text',{x:77,y:stripTop+20,'font-size':15,'font-weight':700,fill:'#193d58'},'MILESTONES · closely spaced checkpoints (exact times)');
+  fallback.forEach((item,i)=>{
+   const xx=66+(i%cols)*(cw+gap),yy=stripTop+28+Math.floor(i/cols)*rh;
+   const box=node('rect',{x:xx+4,y:yy,width:cw-8,height:rh-7,rx:5,fill:'#fff',stroke:item.color,'stroke-width':1.2});
+   const tip=document.createElementNS(svg.namespaceURI,'title');tip.textContent=item.lines.map(v=>v.text).join(' · ');box.append(tip);
+   node('rect',{x:xx+4,y:yy,width:4,height:rh-7,rx:2,fill:item.color});
+   item.lines.slice(0,3).forEach((v,j)=>node('text',{x:xx+14,y:yy+20+j*22,'font-size':fitText(v.text,j===0?16:15,cw-25,v.bold,11),'font-weight':v.bold?700:500,fill:item.color},v.text));
+  });
  }
 }
 const label=(xx,yy,t,size=16)=>node('text',{x:xx,y:yy,'font-size':size,fill:'#254761','text-anchor':'middle'},t);
@@ -343,6 +391,7 @@ for(let i=0;i<days;i++){
 
 
 }
+const belowPlotNodes=[];let belowPlotStart=svg.childElementCount;
 const lo=Math.max(cycleStart,start),hi=Math.min(cycleTarget,end);
 if(hi>lo){const left=x(lo),width=x(hi)-left;node('rect',{x:left,y:483,width,height:30,rx:4,fill:'#dbeaf8',stroke:'#6688a3'});if(width>160)label(left+width/2,503,'TTM plan · ramp + holding',15);}
 for(const c of checks){if(c.t===null||!visible(c.t))continue;const xx=x(c.t);node('line',{x1:xx,x2:xx,y1:483,y2:513,stroke:'#a66a19','stroke-width':2});if(days<=7)label(xx,530,'B'+c.n,13)}
@@ -392,9 +441,11 @@ for(let i=0;i<days;i++){
 }
 svg.dataset.bottom=Math.max(rowBottom,cardTop+75);
 svg.setAttribute('viewBox','0 0 1440 '+svg.dataset.bottom);
+belowPlotNodes.push(...Array.from(svg.children).slice(belowPlotStart));
 for(let p=axisMin;p<=axisMax;p+=axisStep){node('line',{x1:66,x2:1396,y1:y(p),y2:y(p),stroke:'#d4e1e9'});label(36,y(p)+6,p,19).setAttribute('font-weight','700');label(1418,y(p)+5,Math.round(p/0.0689475729).toLocaleString('en-US'),15)}
 label(36,48,'barG',16);label(1418,48,'psig',15);
 // Segmented lanes use shared pressure-chart time coordinates. No actual generation is implied.
+belowPlotStart=svg.childElementCount;
 const laneTop=543;
 node('rect',{x:66,y:laneTop,width:1330,height:29,rx:4,fill:'#e8f3eb',stroke:'#237a53'});
 node('text',{x:77,y:laneTop+20,fill:'#18543f','font-size':17,'font-weight':700},scenario75?'CHN-C1 · WHAT-IF: 75 barg hold / conditional release':'CHN-C1 · Conditional start-up and baseload plan');
@@ -433,6 +484,7 @@ for(let i=0;i<lanes.length;i++){
   }
  }
 }
+belowPlotNodes.push(...Array.from(svg.children).slice(belowPlotStart));
 const actual=data.filter(d=>d.status==='actual'&&Number.isFinite(d.p)),forecast=data.filter(d=>d.status==='forecast_trace'&&Number.isFinite(d.p));
 const yellow=actual.filter(d=>d.t>=cycleStart),historicalActual=actual.filter(d=>d.t<cycleStart);
  // Connect the measured DP1 trace to subsequent reported inspection checkpoints.
@@ -490,8 +542,8 @@ for(const d of visibleData.filter(d=>d.status==='actual'||(d.status==='schedule_
  const tip=document.createElementNS(svg.namespaceURI,'title');tip.textContent=d.date+' ICT'+(isActual?' (measured)':' (estimated)')+' · '+pressureText(d.p)+' · '+d.label;marker.append(tip);
 }
 for(const c of checks){if(c.t===null||!visible(c.t))continue;const xx=x(c.t);node('line',{x1:xx,x2:xx,y1:55,y2:430,stroke:'#c3a46d','stroke-width':1,'stroke-dasharray':'3 6',opacity:.6});}
-if(visible(cycleTarget)){const xx=x(cycleTarget);node('line',{x1:xx,x2:xx,y1:55,y2:430,stroke:'#237a53','stroke-width':2,'stroke-dasharray':'6 4'});graphSegments.push([xx,55,xx,430]);annotations.push({ax:xx,ay:y(77),w:230,h:44,color:'#237a53',priority:95,prefer:'above',leader:true,lines:[{text:'TTM · ORIGINAL PLAN',size:11,bold:true},{text:'24/12 05:00 · conditional',size:11}]});}
-if(visible(revisedSupplyTarget)){const xx=x(revisedSupplyTarget);node('line',{x1:xx,x2:xx,y1:55,y2:430,stroke:'#a66a19','stroke-width':2,'stroke-dasharray':'5 5'});graphSegments.push([xx,55,xx,430]);annotations.push({ax:xx,ay:y(77),w:245,h:52,color:'#a66a19',priority:110,prefer:'below',leader:true,lines:[{text:'REVISED GAS TARGET',size:12,bold:true},{text:'24/12 06:30 · +1h 30m',size:13,bold:true},{text:'00:37 notice · before B5',size:11}]});}
+if(visible(cycleTarget)){const xx=x(cycleTarget);node('line',{x1:xx,x2:xx,y1:55,y2:430,stroke:'#237a53','stroke-width':1.3,'stroke-dasharray':'6 4',opacity:.55});annotations.push({ax:xx,ay:y(77),w:230,h:44,color:'#237a53',priority:95,prefer:'above',leader:true,lines:[{text:'TTM · ORIGINAL PLAN',size:11,bold:true},{text:'24/12 05:00 · conditional',size:11}]});}
+if(visible(revisedSupplyTarget)){const xx=x(revisedSupplyTarget);node('line',{x1:xx,x2:xx,y1:55,y2:430,stroke:'#a66a19','stroke-width':1.3,'stroke-dasharray':'5 5',opacity:.55});annotations.push({ax:xx,ay:y(77),w:245,h:52,color:'#a66a19',priority:110,prefer:'below',leader:true,lines:[{text:'REVISED GAS TARGET',size:12,bold:true},{text:'24/12 06:30 · +1h 30m',size:13,bold:true},{text:'00:37 notice · before B5',size:11}]});}
 if(scenario75&&projected75!==null&&visible(projected75)){const xx=x(projected75),yy=y(nextAction.pressure);graphMarkers.push({x:xx,y:yy,r:6});node('circle',{cx:xx,cy:yy,r:5,fill:'white',stroke:'#2679be','stroke-width':2.5});annotations.push({ax:xx,ay:yy,w:235,h:64,color:'#225e93',priority:115,prefer:'above',leader:true,lines:[{text:'75 bar · SCENARIO HOLD START',size:12,bold:true},{text:pressureShort(nextAction.pressure)+' · '+asICT(projected75).slice(11,16),size:12,bold:true},{text:'Conditional · not approved',size:11}]});}
 if(!scenario75&&!forecastBlocked&&visible(projected77)){const xx=x(projected77),yy=y(77);graphMarkers.push({x:xx,y:yy,r:5});node('circle',{cx:xx,cy:yy,r:4.5,fill:'white',stroke:'#2679be','stroke-width':2});annotations.push({ax:xx,ay:yy,w:210,h:44,color:'#225e93',priority:75,prefer:'below',leader:true,lines:[{text:'77 bar · Forecast',size:11,bold:true},{text:dayShort(projected77)+' · '+asICT(projected77).slice(11,16)+' · Hold start',size:11}]});}
 if(visible(bubbleTime)){
@@ -534,7 +586,7 @@ const status=pressureStatus(actual,forecast,Date.now());
 updateStatusCard(status);
 if(status.kind!=='unavailable'&&visible(status.t)){
  const color=status.kind==='actual'?'#a77900':'#2679be',xx=x(status.t),yy=y(status.p);
- graphMarkers.push({x:xx,y:yy,r:10});graphSegments.push([xx,55,xx,430]);
+ graphMarkers.push({x:xx,y:yy,r:10});
  node('line',{x1:xx,x2:xx,y1:55,y2:430,stroke:color,'stroke-width':1.5,'stroke-dasharray':'5 5',opacity:.7});
  node('circle',{cx:xx,cy:yy,r:9,fill:'white',stroke:color,'stroke-width':3});
  node('circle',{cx:xx,cy:yy,r:4.5,fill:color});
