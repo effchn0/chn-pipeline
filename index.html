@@ -211,7 +211,10 @@ if(!data.length||data.some(d=>!Number.isFinite(d.t)))throw Error('date');
 renderOverview(revised);renderSchedule();
 const svg=document.querySelector('svg'),cards=document.querySelector('section');svg.dataset.bottom=0;svg.replaceChildren();cards.replaceChildren();
 function node(name,attrs,txt){const el=document.createElementNS('http://www.w3.org/2000/svg',name);for(const k in attrs)el.setAttribute(k,attrs[k]);if(txt!=null)el.textContent=txt;svg.append(el);return el}
-const day=DAY,[start,end]=bounds(data),days=Math.round((end-start)/day),x=t=>66+1330*(t-start)/(end-start),y=p=>430-p*3.55;
+const day=DAY,[start,end]=bounds(data),days=Math.round((end-start)/day),x=t=>66+1330*(t-start)/(end-start);
+// Focus the current recovery cycle; preserve full pressure range for historical views.
+const focus=start>=midnightICT(cycleStart)&&days<=3&&!data.some(d=>d.t>=start&&d.t<end&&Number.isFinite(d.p)&&(d.p<40||d.p>90));
+const axisMin=focus?40:0,axisMax=focus?90:105,axisStep=focus?10:20,y=p=>430-(p-axisMin)*375/(axisMax-axisMin);
 const today=midnightICT(Date.now()),visible=t=>t>=start&&t<end;
 const visibleData=data.filter(d=>visible(d.t));
 rangeLabel.textContent=dayCaption(start)+' – '+dayCaption(end-DAY)+' ICT';
@@ -280,7 +283,7 @@ function renderAnnotations(){
  const occupied=[];
  for(const item of annotations.filter(a=>detailed||a.priority>=45).sort((a,b)=>b.priority-a.priority)){
   // Size the box from the enlarged text before collision avoidance.
-  item.lines=item.lines.map(v=>({...v,size:Math.max(v.bold?15:13.5,(v.size||11)*1.3)}));
+  item.lines=item.lines.map(v=>({...v,size:Math.max(v.bold?17:15,(v.size||11)*1.4)}));
   item.w=Math.max(item.w,Math.ceil(Math.max(...item.lines.map(v=>textWidth(v.text,v.size,v.bold)))+26));
   item.h=Math.max(item.h,Math.ceil(item.lines.reduce((n,v)=>n+v.size+6,0)+12));
   const r=placeLabel(item,graphSegments,graphMarkers,occupied);
@@ -304,7 +307,7 @@ for(let i=0;i<days;i++){
  const weekend=['Sat','Sun'].includes(weekday(t)),cx=x(t)+w/2;
  node('rect',{x:x(t),y:55,width:w,height:375,fill:t===today?'#fff7dc':weekend?'#eef3f7':i%2?'#f8fafc':'#fff'});
  if(days<=40||i%Math.ceil(days/35)===0){
-  const head=label(cx,w<110?23:31,w<110?dayShort(t):dayCaption(t),w<75?12:20);head.setAttribute('font-weight','700');
+  const head=label(cx,w<110?23:31,w<110?dayShort(t):dayCaption(t),w<75?12:23);head.setAttribute('font-weight','700');
   if(w<110)label(cx,40,'('+weekday(t)+')',12).setAttribute('fill',weekend?'#a65a49':'#65798b');
   else if(weekend)head.setAttribute('fill','#a65a49');
  }
@@ -315,7 +318,7 @@ for(let i=0;i<days;i++){
   const xx=x(t+h*HOUR),major=h%6===0;
   if(hourly||h===0||detailed||h===12)node('line',{x1:xx,x2:xx,y1:55,y2:430,stroke:h===0?'#aebfca':major?'#d5e0e8':'#edf2f6','stroke-width':h===0?1.2:major?.85:.5});
   if(hourly){
-   const tick=node('text',{x:xx,y:435,transform:'rotate(-90 '+xx+' 435)','text-anchor':'end','font-size':13,'font-weight':major?700:500,fill:major?'#254761':'#62798a'},String(h).padStart(2,'0')+':00');
+   const tick=node('text',{x:xx,y:452,'text-anchor':'middle','font-size':days===3?13:17,'font-weight':major?700:500,fill:major?'#193d58':'#536b7e'},String(h).padStart(2,'0'));
   }else if(days<=9&&(detailed||h===0||h===12))label(xx,457,String(h).padStart(2,'0')+':00',15);
  }
 
@@ -326,30 +329,30 @@ if(hi>lo){const left=x(lo),width=x(hi)-left;node('rect',{x:left,y:483,width,heig
 for(const c of checks){if(c.t===null||!visible(c.t))continue;const xx=x(c.t);node('line',{x1:xx,x2:xx,y1:483,y2:513,stroke:'#a66a19','stroke-width':2});if(days<=7)label(xx,530,'B'+c.n,13)}
 // Daily tables share the exact plot day boundaries. Bigger time/delay values,
  // wrapped activity names and cross-date values avoid collisions at 3-day width.
-const daily=dailyMilestones(revised),w=1330/days,cardTop=833;
+const daily=dailyMilestones(revised),w=1330/days,cardTop=847;
 let rowBottom=cardTop+60;
 function timeParts(t,day){return t===null?['—']:(midnightICT(t)===day?[asICT(t).slice(11,16)]:[asICT(t).slice(11,16),dayShort(t)])}
 function wrapWords(value,maxWidth,size){const result=[];for(const word of String(value).split(' ')){if(!result.length||textWidth(result.at(-1)+' '+word,size,true)>maxWidth)result.push(word);else result[result.length-1]+=' '+word}return result}
 function cellLines(parts,cx,yy,h,width,color,size,bold,align='middle'){
- const lineH=17,top=yy+(h-parts.length*lineH)/2+13;
- parts.forEach((v,j)=>node('text',{x:cx,y:top+j*lineH,'font-size':fitText(v,j?12:size,width,bold,10),'font-weight':bold?700:500,fill:color,'text-anchor':align},v));
+ const lineH=21,top=yy+(h-parts.length*lineH)/2+16;
+ parts.forEach((v,j)=>node('text',{x:cx,y:top+j*lineH,'font-size':fitText(v,j?14:size,width,bold,11),'font-weight':bold?700:500,fill:color,'text-anchor':align},v));
 }
 for(let i=0;i<days;i++){
  const day=start+i*DAY,left=x(day),items=daily.filter(r=>midnightICT(r.day)===day);
  node('rect',{x:left+1,y:cardTop,width:w-2,height:32,rx:3,fill:'#193d58'});
- const dateLabel=label(left+w/2,cardTop+22,w>=120?dayCaption(day):dayShort(day),w<100?11:17);dateLabel.setAttribute('font-weight','700');dateLabel.setAttribute('fill','#fff');
+ const dateLabel=label(left+w/2,cardTop+22,w>=120?dayCaption(day):dayShort(day),w<100?11:21);dateLabel.setAttribute('font-weight','700');dateLabel.setAttribute('fill','#fff');
  if(w>=300){
   const edges=[0,.33,.49,.65,.81,1].map(v=>left+w*v),xs=[left+9,...[1,2,3,4].map(j=>(edges[j]+edges[j+1])/2)],headers=['Activity','Plan','Actual','Forecast','Delay'];
   node('rect',{x:left+1,y:cardTop+32,width:w-2,height:30,fill:'#eaf0f5',stroke:'#d5e1e9'});
-  headers.forEach((v,j)=>node('text',{x:xs[j],y:cardTop+52,'font-size':fitText(v,14,edges[j+1]-edges[j]-8,true),'font-weight':700,fill:j===1?'#ab6325':j===3?'#225e93':'#193d58','text-anchor':j===0?'start':'middle'},v));
+  headers.forEach((v,j)=>node('text',{x:xs[j],y:cardTop+52,'font-size':fitText(v,17,edges[j+1]-edges[j]-8,true),'font-weight':700,fill:j===1?'#ab6325':j===3?'#225e93':'#193d58','text-anchor':j===0?'start':'middle'},v));
   let yy=cardTop+62;
   for(let k=0;k<items.length;k++){
-   const r=items[k],names=wrapWords(r.name,edges[1]-edges[0]-17,14),h=Math.max(45,names.length*17+12);
+   const r=items[k],names=wrapWords(r.name,edges[1]-edges[0]-17,17),h=Math.max(49,names.length*21+12);
    const rect=node('rect',{x:left+1,y:yy,width:w-2,height:h,fill:k%2?'#f3f7fa':'#fff',stroke:'#e2eaf0'});
    const tip=document.createElementNS(svg.namespaceURI,'title');tip.textContent=r.name+' · '+r.note;rect.append(tip);
    const delayColor=r.delta===null?'#8093a1':r.delta>0?'#b45309':r.delta<0?'#237a53':'#405c70';
    const values=[names,timeParts(r.plan,day),timeParts(r.actual,day),timeParts(r.forecast,day),[delayText(r.delta)]],colors=['#193d58','#ab6325','#193d58','#2679be',delayColor];
-   values.forEach((v,j)=>cellLines(v,xs[j],yy,h,edges[j+1]-edges[j]-(j===0?17:9),colors[j],j===0?14:15,true,j===0?'start':'middle'));
+   values.forEach((v,j)=>cellLines(v,xs[j],yy,h,edges[j+1]-edges[j]-(j===0?17:9),colors[j],j===0?17:19,true,j===0?'start':'middle'));
    yy+=h;
   }
   for(const xx of edges.slice(1,-1))node('line',{x1:xx,x2:xx,y1:cardTop+32,y2:yy,stroke:'#e0e8ee'});
@@ -370,8 +373,8 @@ for(let i=0;i<days;i++){
 }
 svg.dataset.bottom=Math.max(rowBottom,cardTop+75);
 svg.setAttribute('viewBox','0 0 1440 '+svg.dataset.bottom);
-for(let p=0;p<=100;p+=20){node('line',{x1:66,x2:1396,y1:y(p),y2:y(p),stroke:'#d4e1e9'});label(40,y(p)+4,p);label(1420,y(p)+4,Math.round(p/0.0689475729).toLocaleString('en-US'),14)}
-label(40,52,'barG',15);label(1420,52,'psig',15);
+for(let p=axisMin;p<=axisMax;p+=axisStep){node('line',{x1:66,x2:1396,y1:y(p),y2:y(p),stroke:'#d4e1e9'});label(36,y(p)+6,p,19).setAttribute('font-weight','700');label(1418,y(p)+5,Math.round(p/0.0689475729).toLocaleString('en-US'),15)}
+label(36,48,'barG',16);label(1418,48,'psig',15);
 // Segmented lanes use shared pressure-chart time coordinates. No actual generation is implied.
 const laneTop=543;
 node('rect',{x:66,y:laneTop,width:1330,height:29,rx:4,fill:'#e8f3eb',stroke:'#237a53'});
@@ -385,11 +388,11 @@ const lanes=[
 ];
 // Fixed row tags sit in the left gutter, preserving the shared time scale.
 for(let i=0;i<lanes.length;i++){
- const lane=lanes[i],top=laneTop+35+i*61,barY=top,barH=49;
+ const lane=lanes[i],top=laneTop+35+i*64,barY=top,barH=54;
  const tag=lane.name==='CHANA MR · gas acceptance'?'MR':lane.name==='CHN-C1 block mode'?'CHN-C1':lane.name;
  const tagRect=node('rect',{x:3,y:barY,width:59,height:barH,rx:4,fill:'#e7eef4',stroke:'#adc0ce'});
  const tagTip=document.createElementNS(svg.namespaceURI,'title');tagTip.textContent=lane.name;tagRect.append(tagTip);
- const tagText=label(32.5,barY+29,tag,fitText(tag,13,53,true,10));tagText.setAttribute('font-weight','700');tagText.setAttribute('fill','#193d58');
+ const tagText=label(32.5,barY+32,tag,fitText(tag,15,53,true,11));tagText.setAttribute('font-weight','700');tagText.setAttribute('fill','#193d58');
  node('rect',{x:66,y:barY,width:1330,height:barH,rx:3,fill:'#f5f8fa',stroke:'#d2dfe8'});
  for(const seg of lane.segments){
   const lo=Math.max(start,seg.a),hi=Math.min(end,seg.b);if(hi<=lo)continue;
@@ -400,11 +403,11 @@ for(let i=0;i<lanes.length;i++){
   const full=(unit?unit+' · ':'')+seg.label;
   const short=seg.label.includes('Review')?'Review 1h':seg.label.includes('Wait')?'Wait 1h':seg.label.includes('S/U')?'S/U FG · '+Math.round((seg.b-seg.a)/HOUR)+'h':seg.label.includes('Half')?'Half Block':seg.label.includes('Full')?'Full Block':'Baseload';
   const clock=asICT(seg.a).slice(11,16);
-  const title=[full,seg.label,short,unit].find(v=>v&&textWidth(v,14,true)<=width-12);
+  const title=[full,seg.label,short,unit].find(v=>v&&textWidth(v,16,true)<=width-12);
   if(width>=49){
    const textX=left+6;
-   if(title)node('text',{x:textX,y:barY+17,'text-anchor':'start','font-size':14,'font-weight':700,fill:seg.color},title);
-   node('text',{x:textX,y:barY+(title?38:31),'text-anchor':'start','font-size':fitText(clock,18,width-12,true,12),'font-weight':700,fill:seg.color},clock);
+   if(title)node('text',{x:textX,y:barY+20,'text-anchor':'start','font-size':16,'font-weight':700,fill:seg.color},title);
+   node('text',{x:textX,y:barY+(title?43:34),'text-anchor':'start','font-size':fitText(clock,21,width-12,true,12),'font-weight':700,fill:seg.color},clock);
   }else if(width>=12){
    const tx=left+Math.min(9,width/2),ty=barY+barH-4;
    node('text',{x:tx,y:ty,transform:'rotate(-90 '+tx+' '+ty+')','text-anchor':'start','dominant-baseline':'central','font-size':12,'font-weight':700,fill:seg.color},clock);
@@ -462,8 +465,8 @@ for(const d of visibleData.filter(d=>d.status==='actual'||(d.status==='schedule_
  const tip=document.createElementNS(svg.namespaceURI,'title');tip.textContent=d.date+' ICT'+(isActual?' (measured)':' (estimated)')+' · '+pressureText(d.p)+' · '+d.label;marker.append(tip);
 }
 for(const c of checks){if(c.t===null||!visible(c.t))continue;const xx=x(c.t);node('line',{x1:xx,x2:xx,y1:55,y2:430,stroke:'#c3a46d','stroke-width':1,'stroke-dasharray':'3 6',opacity:.6});}
-if(visible(cycleTarget)){const xx=x(cycleTarget);node('line',{x1:xx,x2:xx,y1:55,y2:430,stroke:'#237a53','stroke-width':2,'stroke-dasharray':'6 4'});graphSegments.push([xx,55,xx,430]);annotations.push({ax:xx,ay:y(77),w:230,h:44,color:'#237a53',priority:95,prefer:'above',leader:true,lines:[{text:'TTM GAS READINESS TARGET',size:11,bold:true},{text:'24/12 05:00 · CONDITIONAL',size:11}]});}
-if(visible(projected77)){const xx=x(projected77),yy=y(77);graphMarkers.push({x:xx,y:yy,r:5});node('circle',{cx:xx,cy:yy,r:4.5,fill:'white',stroke:'#2679be','stroke-width':2});annotations.push({ax:xx,ay:yy,w:210,h:44,color:'#225e93',priority:75,prefer:'below',leader:true,lines:[{text:'77 barg projection (EST.)',size:11,bold:true},{text:milestoneStamp(projected77)+' · start hold',size:11}]});}
+if(visible(cycleTarget)){const xx=x(cycleTarget);node('line',{x1:xx,x2:xx,y1:55,y2:430,stroke:'#237a53','stroke-width':2,'stroke-dasharray':'6 4'});graphSegments.push([xx,55,xx,430]);annotations.push({ax:xx,ay:y(77),w:230,h:44,color:'#237a53',priority:95,prefer:'above',leader:true,lines:[{text:'TTM · M10 PLAN',size:11,bold:true},{text:'24/12 05:00 · conditional',size:11}]});}
+if(visible(projected77)){const xx=x(projected77),yy=y(77);graphMarkers.push({x:xx,y:yy,r:5});node('circle',{cx:xx,cy:yy,r:4.5,fill:'white',stroke:'#2679be','stroke-width':2});annotations.push({ax:xx,ay:yy,w:210,h:44,color:'#225e93',priority:75,prefer:'below',leader:true,lines:[{text:'77 bar · Forecast',size:11,bold:true},{text:dayShort(projected77)+' · '+asICT(projected77).slice(11,16)+' · Hold start',size:11}]});}
 if(visible(bubbleTime)){
  const xx=x(bubbleTime),yy=y(bubbleBar);
  graphMarkers.push({x:xx,y:yy,r:6});
@@ -491,7 +494,7 @@ if(visible(inspection.end)){
 for(const [t,p,title] of [[holdEnd,77,'77 barg · hold complete'],[projected68,68,'68 barg · reduction complete']]){
  if(!visible(t))continue;
  const xx=x(t),yy=y(p);graphMarkers.push({x:xx,y:yy,r:5});node('circle',{cx:xx,cy:yy,r:4.5,fill:'white',stroke:'#2679be','stroke-width':2});
- annotations.push({ax:xx,ay:yy,w:220,h:44,color:'#225e93',priority:80,prefer:'below',leader:true,lines:[{text:title,size:11,bold:true},{text:milestoneStamp(t)+' EST.',size:11}]});
+ annotations.push({ax:xx,ay:yy,w:220,h:44,color:'#225e93',priority:80,prefer:'below',leader:true,lines:[{text:title,size:11,bold:true},{text:dayShort(t)+' · '+asICT(t).slice(11,16)+' EST.',size:11}]});
 }
 // Inspection pressures are distinct from DP1 metering readings.
 for(const c of checks.filter(c=>c.done)){
@@ -523,7 +526,11 @@ exportPng.onclick=async function(){const btn=this;btn.disabled=true;try{
 const stamp='Export date/time: '+exportClock.format(new Date())+' ICT';
 const clone=chart.cloneNode(true);clone.querySelector('#exportStamp').textContent=stamp;
 const height=Number(clone.dataset.bottom),ns='http://www.w3.org/2000/svg';clone.setAttribute('xmlns',ns);clone.setAttribute('font-family','Arial, sans-serif');clone.setAttribute('viewBox','0 -130 1440 '+(height+130));clone.setAttribute('width','1440');clone.setAttribute('height',height+130);
-for(const [y,text,size] of [[-95,'PRESSURE PROFILE & KEY ACTIVITIES · '+rangeMode.toUpperCase()+' · '+rangeLabel.textContent,24],[-68,currentStatusExport,19],[-42,summary.textContent,17],[-12,'DP1 actual (yellow) · Plan guide (orange) · DP1 forecast (blue) · CHANA MR (green) · CHN-C1 conditional plan',15]]){const el=document.createElementNS(ns,'text');Object.entries({x:66,y,fill:'#193d58','font-size':size}).forEach(([k,v])=>el.setAttribute(k,v));el.textContent=text;clone.append(el)}
+function exportText(x,y,text,size,color='#193d58',weight=400){const el=document.createElementNS(ns,'text');Object.entries({x,y,fill:color,'font-size':size,'font-weight':weight}).forEach(([k,v])=>el.setAttribute(k,v));el.textContent=text;clone.append(el)}
+exportText(66,-99,'CHN PIPELINE · '+rangeLabel.textContent,26,'#193d58',700);
+const actualCells=[['inspectionKind','inspectionPressure','inspectionDetail','#237a53'],['currentKind','currentPressure','currentDetail','#856200'],[null,'mrReported',null,'#237a53']];
+actualCells.forEach(([k,p,d,color],i)=>{const x=66+i*443.3;exportText(x,-72,k?document.getElementById(k).textContent:'CHANA MR · LAST REPORTED',14,'#536b7e',700);exportText(x,-42,document.getElementById(p).textContent,27,color,700);exportText(x,-22,d?document.getElementById(d).textContent:'Previous report · no new reading',14,'#536b7e')});
+[['DP1 Actual','#a77900'],['TTM Plan','#e7822d'],['DP1 Forecast','#2679be'],['CHANA MR / Inspection','#237a53']].forEach(([v,color],i)=>exportText(66+i*310,-1,'● '+v,15,color,700));
 const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml;charset=utf-8'}));try{const im=new Image();im.src=url;await im.decode();const canvas=document.createElement('canvas');canvas.width=2880;canvas.height=(height+130)*2;const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(im,0,0,canvas.width,canvas.height);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));const link=document.createElement('a');link.download='chn-pipeline-pressure-profile-'+rangeMode+'.png';link.href=URL.createObjectURL(blob);link.click();lastExportTime=stamp;chart.querySelector('#exportStamp').textContent=stamp;setTimeout(()=>URL.revokeObjectURL(link.href),60000)}finally{URL.revokeObjectURL(url)}
 }catch{alert('PNG export failed. Please retry.')}finally{btn.disabled=false}};
 function sheetLoaded(response){
