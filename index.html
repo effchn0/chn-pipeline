@@ -43,6 +43,7 @@ const atHour=h=>scheduleStart+h*HOUR;
 const cycleStart=asTime('2026-12-23T10:50'),cycleTarget=asTime('2026-12-24T05:00'),plan77=asTime('2026-12-24T03:00');
 const revisedSupplyTarget=asTime('2026-12-24T06:30'),revisedSupplyNotice=asTime('2026-12-24T00:37');
 const gccNotice=asTime('2026-12-24T07:33'),gccM10=asTime('2026-12-24T08:30'),gccHoldStart=gccM10-30*60000;
+const c21Actual=[{t:asTime('2026-12-24T17:15'),name:'UCM Select 3',color:'#526a7e'},{t:asTime('2026-12-24T17:33'),name:'1st attempt · Flame not ON',color:'#b42318'},{t:asTime('2026-12-24T17:56'),name:'2nd attempt · Flame ON',color:'#237a53'}];
 const gccNotifications=[{name:'6h notification',t:asTime('2026-12-24T00:30')},{name:'3h notification',t:asTime('2026-12-24T03:30')},{name:'1h notification',t:asTime('2026-12-24T07:30')}]; // GSM Shipper notice predates B5; not an actual release.
 const readings=[{t:asTime('2026-12-23T14:46'),p:61.64,label:'DP1 61.64 barg (unit assumed); flow 200 MMSCFD'},{t:asTime('2026-12-23T16:12'),p:63.35,label:'DP1 63.35 barg (unit assumed)'},{t:asTime('2026-12-23T18:30'),p:65,label:'DP1 65 barg · user reported at 18:30 ICT'},{t:asTime('2026-12-23T22:15'),p:67.8,label:'DP1 67.8 barg · user reported 22:15 ICT'},{t:asTime('2026-12-24T02:00'),p:71.58,label:'DP1 71.58 barg · user reported 24 Dec 02:00 ICT'},{t:asTime('2026-12-24T04:52'),p:73.79,label:'DP1 73.79 barg · user reported 24 Dec 04:52 ICT (gauge pressure assumed)'},{t:asTime('2026-12-24T05:50'),p:75,label:'DP1 75 barg · user reported 24 Dec 05:50 ICT (gauge pressure assumed)'}]; // 07:23 informal 1000 psi report superseded as active chart basis at user request; retained in notes.
 const restartRef={t:asTime('2026-12-23T20:50'),p:65.5};
@@ -132,7 +133,7 @@ function revisedRows(rows){
  {unit:'CHN-C11',action:'S/U FG',time:times.c11Start,end:times.full,color:'#2679be',fill:'#dbeaf8'},
  {unit:'CHN-C1',action:'Baseload full block',time:times.full,end:null,color:'#237a53',fill:'#def1e5'}];
  const pack={pttPoints:[],chnPoints:[],mrCross:null,ready:null};
- return {rows:[...actual,...plan,...forecast,...events.filter(r=>!forecastBlocked||!['pressure_projection','hold_complete','reduction_complete'].includes(r[2])),...historical,...chnEvents],start:cycleStart,end:forecastBlocked?Math.max(revisedSupplyTarget,projected75):Math.max(projected68,times.full,revisedSupplyTarget),normalEstimate:null,postHold:[],pack,unitPlan,scenarios,times,baseline,mrPoints,actual};
+ return {rows:[...actual,...plan,...forecast,...events.filter(r=>!forecastBlocked||!['pressure_projection','hold_complete','reduction_complete'].includes(r[2])),...historical,...chnEvents,...c21Actual.map(e=>[asICT(e.t),'','unit_actual','','CHN-C21 · '+e.name])],start:cycleStart,end:forecastBlocked?Math.max(revisedSupplyTarget,projected75):Math.max(projected68,times.full,revisedSupplyTarget),normalEstimate:null,postHold:[],pack,unitPlan,scenarios,times,baseline,mrPoints,actual};
 }
 function renderSchedule(){
  const body=document.getElementById('scheduleBody');body.replaceChildren();
@@ -170,6 +171,7 @@ function dailyMilestones(revised){
  {name:'C12 Half Block',plan:b.c12Base,actual:null,forecast:t.c12Base,note:'Derived CHN baseline · 7h startup'},
  {name:'C11 S/U FG',plan:b.c11Start,actual:null,forecast:t.c11Start,note:'Derived CHN baseline · 1h wait'},
  {name:'C1 Full Block',plan:b.full,actual:null,forecast:t.full,note:'Derived CHN baseline · 4h startup'});
+ items.push(...c21Actual.map(e=>({name:'C21 · '+e.name,plan:null,actual:e.t,forecast:null,note:'Reported start-up event; synchronization and load not yet reported.'})));
  return items.map(r=>({...r,day:r.plan??r.actual??r.forecast??cycleTarget,delta:r.plan===null||(r.actual??r.forecast)===null?null:(r.actual??r.forecast)-r.plan})).sort((a,b)=>a.day-b.day);
 }
 function renderOverview(revised){
@@ -403,7 +405,7 @@ if(hi>lo){const left=x(lo),width=x(hi)-left;node('rect',{x:left,y:483,width,heig
 for(const c of checks){if(c.t===null||!visible(c.t))continue;const xx=x(c.t);node('line',{x1:xx,x2:xx,y1:483,y2:513,stroke:'#a66a19','stroke-width':2});if(days<=7)label(xx,530,'B'+c.n,13)}
 // Daily tables share the exact plot day boundaries. Bigger time/delay values,
  // wrapped activity names and cross-date values avoid collisions at 3-day width.
-const daily=dailyMilestones(revised),w=1330/days,cardTop=847;
+const daily=dailyMilestones(revised),w=1330/days,cardTop=911;
 let rowBottom=cardTop+60;
 function timeParts(t,day){return t===null?['—']:(midnightICT(t)===day?[asICT(t).slice(11,16)]:[asICT(t).slice(11,16),dayShort(t)])}
 function wrapWords(value,maxWidth,size){const result=[];for(const word of String(value).split(' ')){if(!result.length||textWidth(result.at(-1)+' '+word,size,true)>maxWidth)result.push(word);else result[result.length-1]+=' '+word}return result}
@@ -460,6 +462,7 @@ const lanes=[
  {name:'CHANA MR · gas acceptance',segments:[{a:times.mrReady,b:times.c12Start,label:'Review 1h',fill:'#fcf0d9',color:'#a66a19'}]},
  {name:'CHN-C12',segments:[{a:times.c12Start,b:times.c12Base,label:'S/U FG · 7h',fill:'#dbeaf8',color:'#2679be'},{a:times.c12Base,b:times.full,label:'Baseload · Half Block',fill:'#def1e5',color:'#237a53'},{a:times.full,b:end,label:'Baseload · Full Block',fill:'#b7dfc9',color:'#18543f'}]},
  {name:'CHN-C11',segments:[{a:times.c12Base,b:times.c11Start,label:'Wait 1h',fill:'#eceff2',color:'#526a7e'},{a:times.c11Start,b:times.full,label:'S/U FG · 4h',fill:'#dbeaf8',color:'#2679be'},{a:times.full,b:end,label:'Baseload · Full Block',fill:'#b7dfc9',color:'#18543f'}]},
+ {name:'CHN-C21',segments:[],actualEvents:c21Actual},
  {name:'CHN-C1 block mode',segments:[{a:times.c12Base,b:times.full,label:'Half Block · C12 baseload',fill:'#def1e5',color:'#237a53'},{a:times.full,b:end,label:'Full Block · Baseload',fill:'#b7dfc9',color:'#18543f'}]}
 ];
 // Fixed row tags sit in the left gutter, preserving the shared time scale.
@@ -470,6 +473,16 @@ for(let i=0;i<lanes.length;i++){
  const tagTip=document.createElementNS(svg.namespaceURI,'title');tagTip.textContent=lane.name;tagRect.append(tagTip);
  const tagText=label(32.5,barY+32,tag,fitText(tag,15,53,true,11));tagText.setAttribute('font-weight','700');tagText.setAttribute('fill','#193d58');
  node('rect',{x:66,y:barY,width:1330,height:barH,rx:3,fill:'#f5f8fa',stroke:'#d2dfe8'});
+ if(lane.actualEvents){
+  const points=lane.actualEvents.filter(e=>visible(e.t));
+  if(points.length){const first=x(points[0].t),last=x(points.at(-1).t),mid=barY+27;
+   node('line',{x1:first,y1:mid,x2:last,y2:mid,stroke:'#526a7e','stroke-width':2});
+   points.forEach(e=>{const m=node('circle',{cx:x(e.t),cy:mid,r:4,fill:e.color,stroke:'#fff','stroke-width':1});const tip=document.createElementNS(svg.namespaceURI,'title');tip.textContent=milestoneStamp(e.t)+' · '+e.name;m.append(tip);});
+   const msg='17:15 UCM 3  ·  17:33 No flame  ·  17:56 Flame ON';
+   const tw=textWidth(msg,16,true),right=last+12,fitRight=right+tw<1390,tx=fitRight?right:Math.max(72,first-12-tw);
+   node('text',{x:tx,y:mid+5,'font-size':fitText(msg,16,fitRight?1390-tx:Math.max(80,first-12-tx),true,12),'font-weight':700,fill:'#193d58'},msg);
+  }
+ }
  for(const seg of (forecastBlocked?[]:lane.segments)){
   const lo=Math.max(start,seg.a),hi=Math.min(end,seg.b);if(hi<=lo)continue;
   const left=x(lo),width=x(hi)-left,cx=left+width/2;
@@ -617,7 +630,7 @@ node('line',{x1:66,x2:1396,y1:footY-17,y2:footY-17,stroke:'#cad8e1'});
 node('text',{id:'exportStamp',x:66,y:footY,'text-anchor':'start','font-size':14,fill:'#405c70'},lastExportTime||'Export date/time (ICT): —');
 node('text',{x:1396,y:footY,'text-anchor':'end','font-size':14,fill:'#405c70'},'Efficiency Section, Chana Power Plant');
 svg.dataset.bottom=footY+14;svg.setAttribute('viewBox','0 0 1440 '+svg.dataset.bottom);
-summary.textContent='TTM-GCC 07:33 · 1h notice DONE · M10 planned 08:30 · Conditional CHN forecast · ICT'}
+summary.textContent='CHN-C21 · 17:15 UCM Select 3 · 17:33 Flame not ON · 17:56 Flame ON | C1 timeline remains conditional · ICT'}
 renderSchedule();draw(snapshot);
 setInterval(()=>{const today=midnightICT(Date.now());if(today!==lastToday){lastToday=today;if(followToday)anchor=today}try{draw(currentRows)}catch(e){console.warn('Current status refresh failed',e)}},60000);
 exportPng.onclick=async function(){const btn=this;btn.disabled=true;try{
